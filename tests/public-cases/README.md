@@ -347,3 +347,98 @@ were run in standard mode, and a number also in extended mode. About 730 threads
 the rules. Cases `pc-1001` to `pc-1030` are in `gate-1b/`; `query` names the search whose results first showed the
 thread. Labels follow the convention above, taken literally: a replaced processor, motherboard or power supply is
 labeled with the 0x124 recipe, whose summary names "a faulty part", and a memory fix with the memory recipe.
+
+## Fixed searches for `gate-1c`
+
+`gate-1c` is the fresh set for Gate 1's accuracy line, after `gate-1` (ADR 0011) and `gate-1b` (ADR 0013) became
+development sets. The list below was written on 2026-11-27 **before any search was run**. It reuses none of the exact
+query texts of q01–q240 and covers every crash kind Sherlog reads: app crashes, hangs, graphics driver resets, blue
+screens with one stop code and with several, unexpected shutdowns, missing runtimes and live-kernel reports.
+
+Rules, as above and as ADR 0010 says:
+
+- Each search is run in standard mode, and also in extended mode when standard gives few threads.
+- Results are taken **in order**, and every thread that meets the three rules is kept, up to 3 per search. A thread is
+  never skipped because of what Sherlog would say about it. Blog and guide pages are skipped.
+- Excluded: any thread already used in `gate-1` or `gate-1b`, compared **by thread** (its own id and title), not only
+  by link (see "One thread, one case, across all sets"). Within `gate-1c`, a thread is also used once.
+- Labels are written with the labeling convention above and committed before `sherlog eval` is run on the set.
+- If these run dry before 30 cases, more searches are added to this section and recorded before they are run.
+
+| Id | Search | Covers |
+|---|---|---|
+| q301 | `"Faulting module name: nvwgf2umx.dll" "Exception code: 0xc0000005" resolved after` | App crash in the NVIDIA user-mode driver |
+| q302 | `"Faulting module name: amdxx64.dll" crash "that solved" OR "this resolved"` | App crash in the AMD user-mode driver |
+| q303 | `"Faulting module name: UnityPlayer.dll" OR "GameAssembly.dll" crash solution worked` | Unity game crashes |
+| q304 | `"-Win64-Shipping.exe" "Faulting module name" crash fix worked` | Unreal Engine game crashes |
+| q305 | `"Faulting module name: ntdll.dll" "0xc0000005" game "problem solved"` | Crashes inside a Windows system file |
+| q306 | `"Exception code: 0xc0000409" "Faulting module name" crash "issue resolved"` | Fast-fail crashes |
+| q307 | `"Exception code: 0xe06d7363" crash fixed by` | Unhandled C++ exception crashes |
+| q308 | `"Faulting module name" "0xc0000005" Premiere OR "After Effects" OR DaVinci OR Blender crash solved` | Creative-app crashes |
+| q309 | `"Faulting application name" chrome.exe OR msedge.exe OR firefox.exe crash "Event 1000" fixed Windows 11` | Browser crashes |
+| q310 | `"Faulting module name: d3d12core.dll" OR "Faulting module name: dxgi.dll" crash resolved` | Direct3D crashes |
+| q311 | `"Faulting application name" OUTLOOK.EXE OR EXCEL.EXE OR WINWORD.EXE crash resolved add-in disabled` | Office crashes |
+| q312 | `"Faulting module name: KERNEL32.DLL" OR "Faulting module name: kernelbase.dll" game crash "solved by"` | Crashes inside a Windows system file |
+| q313 | `"Event ID 1000" "Faulting module" "I changed" crash stopped` | App crashes, poster's own change |
+| q314 | `"Event 1002" "Application Hang" "Hanging application" solved by` | App hangs |
+| q315 | `"stopped interacting with Windows" explorer.exe OR chrome.exe hang "solved"` | App hangs |
+| q316 | `"Windows Explorer" "not responding" "Event ID 1002" OR "Event ID 1000" fixed` | Explorer hangs |
+| q317 | `"Display driver nvlddmkm stopped responding" "Event ID 4101" resolved` | NVIDIA driver resets |
+| q318 | `"amdkmdap stopped responding" "Event ID 4101" resolved after` | AMD driver resets |
+| q319 | `Event 141 LiveKernelEvent nvlddmkm fixed after replacing` | Live-kernel graphics reports |
+| q320 | `"VIDEO_TDR_FAILURE" atikmpag.sys OR nvlddmkm.sys solved` | Graphics timeout blue screens |
+| q321 | `"VIDEO_SCHEDULER_INTERNAL_ERROR" OR "0x00000119" solved` | Graphics scheduler blue screens |
+| q322 | `black screen "driver stopped responding" GPU RMA OR "new card" solved` | Graphics driver resets |
+| q323 | `LiveKernelEvent 1a8 OR 1b8 black screen fixed` | Live-kernel black-screen reports |
+| q324 | `igfx OR igfxEM "display driver stopped responding" laptop solved` | Intel driver resets |
+| q325 | `WHEA_UNCORRECTABLE_ERROR "WHEA-Logger" "event 18" solved` | Hardware-error blue screens |
+| q326 | `"0x00000124" bugcheck "problem solved" OR "issue resolved" BIOS` | Hardware-error blue screens |
+| q327 | `MEMORY_MANAGEMENT "0x0000001a" memtest "replaced" solved` | Memory blue screens |
+| q328 | `PAGE_FAULT_IN_NONPAGED_AREA "0x00000050" "after replacing" solved` | Memory blue screens |
+| q329 | `IRQL_NOT_LESS_OR_EQUAL "0x0000000a" fixed after driver OR RAM` | Driver blue screens |
+| q330 | `KERNEL_SECURITY_CHECK_FAILURE "0x00000139" solved OR resolved` | Blue screens, damaged data |
+| q331 | `SYSTEM_SERVICE_EXCEPTION "0x0000003b" solved OR resolved` | Blue screens in system services |
+| q332 | `DPC_WATCHDOG_VIOLATION "0x00000133" solved SSD OR firmware OR driver` | Watchdog blue screens |
+| q333 | `CRITICAL_PROCESS_DIED "0x000000ef" resolved` | Critical-process blue screens |
+| q334 | `KERNEL_DATA_INPAGE_ERROR "0x0000007a" OR NTFS_FILE_SYSTEM "0x00000024" solved` | Disk-related blue screens |
+| q335 | `CLOCK_WATCHDOG_TIMEOUT "0x00000101" resolved BIOS` | Processor blue screens |
+| q336 | `DRIVER_POWER_STATE_FAILURE OR "0x0000009f" solved` | Power-state blue screens |
+| q337 | `UNEXPECTED_STORE_EXCEPTION "0x00000154" solved` | Disk and store blue screens |
+| q338 | `SYSTEM_THREAD_EXCEPTION_NOT_HANDLED "0x0000007e" solved` | Driver blue screens |
+| q339 | `"different BSOD" "every time" "turned out to be" RAM OR CPU OR PSU solved` | Mixed blue screens |
+| q340 | `"random BSODs" "various stop codes" solved replaced` | Mixed blue screens |
+| q341 | `"multiple different bugchecks" "bad RAM" OR "faulty PSU" OR "bad CPU" solved` | Mixed blue screens |
+| q342 | `BSOD "a different error each time" fixed BIOS OR XMP` | Mixed blue screens |
+| q343 | `forums.tomshardware.com [SOLVED] "different BSOD" every time` | Mixed blue screens, Tom's Hardware |
+| q344 | `"every BSOD is different" OR "different blue screen every time" fixed` | Mixed blue screens |
+| q345 | `"Event ID 41" "Kernel-Power" "BugcheckCode" 0 PSU solved` | Unexpected shutdowns |
+| q346 | `"computer turns off by itself" "Kernel-Power" 41 solved replaced` | Unexpected shutdowns |
+| q347 | `"Event 41" Kernel-Power Critical shutdown gaming fixed BIOS` | Unexpected shutdowns |
+| q348 | `"Event ID 6008" "unexpected shutdown" solved` | Unexpected shutdowns |
+| q349 | `"MSVCP140.dll is missing" OR "VCRUNTIME140.dll is missing" "installed the" "that fixed"` | Missing C++ runtime |
+| q350 | `"MSVCR120.dll" OR "MSVCP120.dll" missing "installing" fixed` | Missing older C++ runtime |
+| q351 | `"d3dx9_43.dll" OR "X3DAudio1_7.dll" OR "xinput1_3.dll" missing "I installed" fixed` | Missing DirectX or old runtime |
+| q352 | `".NET Framework" "0xe0434352" repair OR reinstall solved` | .NET crashes |
+| q353 | `"api-ms-win-crt" OR "VCRUNTIME140_1.dll" missing solved` | Missing C++ runtime |
+| q354 | `LiveKernelEvent 117 OR 141 "Hardware Error" "problem solved"` | Live-kernel graphics reports |
+| q355 | `"LiveKernelEvent" 141 "resolved by" OR "solved by" OR "fixed by"` | Live-kernel graphics reports |
+| q356 | `reliability monitor "Hardware error" LiveKernelEvent "fixed by"` | Live-kernel reports |
+| q357 | `forums.tomshardware.com [SOLVED] "event viewer" "faulting module" "problem fixed"` | App crashes, Tom's Hardware |
+| q358 | `forums.tomshardware.com [SOLVED] BSOD minidump "was the culprit"` | Blue screens, Tom's Hardware |
+| q359 | `forums.tomshardware.com [SOLVED] "random BSOD" "different codes"` | Mixed blue screens, Tom's Hardware |
+| q360 | `forums.tomshardware.com [SOLVED] WHEA RMA OR "new CPU" BSOD` | Hardware-error blue screens, Tom's Hardware |
+| q361 | `forums.tomshardware.com [SOLVED] "stopped responding" amdkmdap OR nvlddmkm "new GPU" OR "new PSU"` | Graphics driver resets, Tom's Hardware |
+| q362 | `forums.tomshardware.com [SOLVED] "Kernel-Power" "event 41" BIOS` | Unexpected shutdowns, Tom's Hardware |
+| q363 | `forums.tomshardware.com [SOLVED] LiveKernelEvent` | Live-kernel reports, Tom's Hardware |
+| q364 | `forums.tomshardware.com [SOLVED] Warzone OR Fortnite OR Valorant OR "Elden Ring" crash faulting` | Game crashes, Tom's Hardware |
+| q365 | `forums.tomshardware.com [SOLVED] "0xc0000005" OR "0xc0000409" game crash "Windows 11"` | App crashes, Tom's Hardware |
+| q366 | `forums.tomshardware.com [SOLVED] "rebooted from a bugcheck" "Windows 11" fixed` | Blue screens, Tom's Hardware |
+| q367 | `answers.microsoft.com bugcheck "I replaced" "no more blue screens"` | Blue screens, Microsoft Answers |
+| q368 | `learn.microsoft.com/en-us/answers/questions "Faulting module name" "this fixed" crash` | App crashes, Microsoft Q&A |
+| q369 | `techcommunity.microsoft.com "Faulting module name" resolved crash` | App crashes, Tech Community |
+| q370 | `site:reddit.com/r/buildapc BSOD "turned out" "event viewer" fixed` | Blue screens, Reddit |
+| q371 | `site:reddit.com/r/techsupport WHEA OR bugcheck "fixed it" replaced` | Blue screens, Reddit |
+| q372 | `site:steamcommunity.com "Faulting module name" crash "this fixed"` | Game crashes, Steam |
+| q373 | `site:dell.com/community "Event 1000" OR "faulting module" fixed` | App crashes, Dell |
+| q374 | `site:superuser.com "Faulting module name" crash answer accepted` | App crashes, Super User |
+| q375 | `forums.tomshardware.com [SOLVED] "Application Hang" OR "not responding" fixed` | Hangs, Tom's Hardware |
