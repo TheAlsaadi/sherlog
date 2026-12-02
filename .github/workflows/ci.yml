@@ -71,7 +71,7 @@ jobs:
           call tests\seeded\build.cmd
 
       - name: Keep the seeded programs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: seeded-programs
           path: tests/seeded/bin/
@@ -104,7 +104,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Keep the field-test kit
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sherlog-field-test
           path: |
