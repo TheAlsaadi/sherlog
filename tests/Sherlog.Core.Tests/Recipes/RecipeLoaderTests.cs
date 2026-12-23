@@ -36,7 +36,7 @@ public class RecipeLoaderTests
 
         Assert.Equal(["rollback-recent-display-driver", "guide-clean-driver-install"], recipe.Fixes.Select(f => f.Id));
         Assert.Equal("moderate", recipe.Fixes[0].Risk);
-        Assert.Equal(["rollback_driver"], recipe.Fixes[0].Actions);
+        Assert.Equal(["show_guidance"], recipe.Fixes[0].Actions.Select(a => a.Name));
 
         var example = Assert.Single(recipe.Examples);
         Assert.Equal("nvlddmkm", example.FaultingModule);

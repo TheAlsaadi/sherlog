@@ -81,15 +81,15 @@ public static class AllowedLinks { public static bool IsAllowed(Uri url); public
 ```
 The allowed sites are the exact hosts in `library/recipes/` today; the allowed pages are `windowsupdate`, `windowsupdate-optionalupdates` and `appsfeatures`.
 
-- [ ] **Step 1:** Write `Parses_each_approved_action` (six cases) and a theory `Refuses` with: action `run_command`, `rollback_driver`, `end_process`, `set_allowlisted_setting`; a missing parameter; an extra parameter; `http://learn.microsoft.com/`; `https://learn.microsoft.com.evil.example/`; `https://user@learn.microsoft.com/`; `https://learn.microsoft.com:8443/`; page `privacy`; program `C:\x\a.exe`; program `*.exe`; program `..\a.exe`; check `chkdsk`.
-- [ ] **Step 2:** `dotnet test tests/Sherlog.Fixes.Tests` → FAIL (types missing).
-- [ ] **Step 3:** Implement the types and parser.
-- [ ] **Step 4:** Same command → PASS.
-- [ ] **Step 5:** Commit `feat(fixes): typed approved actions`.
+- [x] **Step 1:** Write `Parses_each_approved_action` (six cases) and a theory `Refuses` with: action `run_command`, `rollback_driver`, `end_process`, `set_allowlisted_setting`; a missing parameter; an extra parameter; `http://learn.microsoft.com/`; `https://learn.microsoft.com.evil.example/`; `https://user@learn.microsoft.com/`; `https://learn.microsoft.com:8443/`; page `privacy`; program `C:\x\a.exe`; program `*.exe`; program `..\a.exe`; check `chkdsk`.
+- [x] **Step 2:** `dotnet test tests/Sherlog.Fixes.Tests` → FAIL (types missing).
+- [x] **Step 3:** Implement the types and parser.
+- [x] **Step 4:** Same command → PASS.
+- [x] **Step 5:** Commit `feat(fixes): typed approved actions`.
 
 ### Task 2: Recipe rules
 
-**Files:** Modify `library/schema/recipe.schema.json`, `src/Sherlog.Core/Recipes/Recipe.cs`, `RecipeLoader.cs`, `src/Sherlog.Core/Sherlog.Core.csproj` (reference `Sherlog.Fixes`), `docs/recipe-format.md`, `library/recipes/*.yaml` (the ten with `rollback_driver`). Create `src/Sherlog.Fixes/Actions/ActionPolicy.cs`, `library/guides/roll-back-graphics-driver.md`. Test: `tests/Sherlog.Core.Tests/Recipes/FixRulesTests.cs`.
+**Files:** Modify `library/schema/recipe.schema.json`, `src/Sherlog.Core/Recipes/Recipe.cs`, `RecipeLoader.cs`, `src/Sherlog.Core/Sherlog.Core.csproj` (reference `Sherlog.Fixes`), `docs/recipe-format.md`, `library/recipes/*.yaml` (the ten with `rollback_driver`). Create `src/Sherlog.Fixes/Actions/ActionPolicy.cs`. Test: `tests/Sherlog.Core.Tests/Recipes/FixRulesTests.cs`.
 
 **Interfaces — Consumes:** Task 1. **Produces:**
 ```csharp
@@ -102,12 +102,12 @@ public static class ActionPolicy {
 ```
 JSON output keeps `actions` as a list of action names, so existing readers don't break.
 
-- [ ] **Step 1:** Tests, each loading one synthetic recipe: `Unclear_recipe_with_startup_change_is_rejected`; `Likely_recipe_with_startup_change_loads`; `Unclear_recipe_with_system_check_loads`; `Risk_below_the_action_minimum_is_rejected`; `Unknown_parameter_is_rejected`; `Rollback_driver_is_no_longer_accepted`; `Fix_mixing_admin_and_safe_actions_is_rejected`; and `Every_library_recipe_loads` (0 errors).
-- [ ] **Step 2:** `dotnet test tests/Sherlog.Core.Tests --filter FixRulesTests` → FAIL.
-- [ ] **Step 3:** Tighten the schema (one `oneOf` branch per action, `additionalProperties: false`) and enforce the policy in `RecipeLoader`.
-- [ ] **Step 4:** In the ten recipes, replace `rollback_driver` with `show_guidance`, `guide: roll-back-graphics-driver`; raise each `version` by 1; write the guide. Update `RecipeLoaderTests` and the action table in `docs/recipe-format.md`.
-- [ ] **Step 5:** `dotnet test` and `dotnet run --project src/Sherlog.Cli -- recipes check` → PASS, `52 recipes OK`.
-- [ ] **Step 6:** Commit `feat(core): typed fix parameters and the confidence rule`.
+- [x] **Step 1:** Tests, each loading one synthetic recipe: `Unclear_recipe_with_startup_change_is_rejected`; `Likely_recipe_with_startup_change_loads`; `Unclear_recipe_with_system_check_loads`; `Risk_below_the_action_minimum_is_rejected`; `Unknown_parameter_is_rejected`; `Rollback_driver_is_no_longer_accepted`; `Fix_mixing_admin_and_safe_actions_is_rejected`; and `Every_library_recipe_loads` (0 errors).
+- [x] **Step 2:** `dotnet test tests/Sherlog.Core.Tests --filter FixRulesTests` → FAIL.
+- [x] **Step 3:** Tighten the schema (only the six actions, one text parameter at most) and check parameters and policy in `RecipeLoader`. *Changed while building: the schema has no branch per action, so the rules live in one place.*
+- [x] **Step 4:** In the ten recipes, replace `rollback_driver` with `show_guidance`, `guide: roll-back-graphics-driver`; raise each `version` by 1; the guide itself is written in Task 3. Update `RecipeLoaderTests` and the action table in `docs/recipe-format.md`.
+- [x] **Step 5:** `dotnet test` and `dotnet run --project src/Sherlog.Cli -- recipes check` → PASS, `52 recipes OK`.
+- [x] **Step 6:** Commit `feat(core): typed fix parameters and the confidence rule`.
 
 ### Task 3: Guide texts
 

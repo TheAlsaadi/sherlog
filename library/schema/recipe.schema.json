@@ -118,14 +118,16 @@
                     "open_settings_page",
                     "open_url",
                     "verify_game_files",
-                    "end_process",
                     "disable_startup_entry",
-                    "rollback_driver",
-                    "set_allowlisted_setting",
                     "run_system_check"
                   ]
                 },
-                "params": { "type": "object" }
+                "params": {
+                  "description": "Text values only. Sherlog checks which parameters and values each action allows (docs/recipe-format.md).",
+                  "type": "object",
+                  "maxProperties": 1,
+                  "additionalProperties": { "type": "string" }
+                }
               }
             }
           },

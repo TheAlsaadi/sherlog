@@ -2,6 +2,7 @@ using Sherlog.Core.Diagnosis;
 using Sherlog.Core.Evidence;
 using Sherlog.Core.Grouping;
 using Sherlog.Core.Recipes;
+using Sherlog.Fixes.Actions;
 
 namespace Sherlog.Core.Tests.Diagnosis;
 
@@ -30,7 +31,7 @@ internal static class Make
     public static Recipe PatternRecipe(string id, int count = 3, int days = 30, int priority = 100,
         ConfidenceLevel confidence = ConfidenceLevel.Likely) =>
         new(id, 1, id, "bluescreen", ["https://example.org"], [], new ConfidenceRules(confidence, []),
-            $"Summary of {id}.", null, priority, [new FixSuggestion("fix-1", "safe", "Do the thing.", ["show_guidance"])],
+            $"Summary of {id}.", null, priority, [new FixSuggestion("fix-1", "safe", "Do the thing.", [new ShowGuidance("update-bios")])],
             [], $"{id}.yaml", new StopCodePattern(count, days));
 
     public static MatchCondition When(string source, string? app = null, string? module = null, string? code = null,
@@ -40,6 +41,6 @@ internal static class Make
     public static Recipe Recipe(string id, MatchCondition[] match, int priority = 100,
         ConfidenceLevel confidence = ConfidenceLevel.Likely, params RepeatRule[] confirmedWhen) =>
         new(id, 1, id, "crash", ["https://example.org"], match, new ConfidenceRules(confidence, confirmedWhen),
-            $"Summary of {id}.", null, priority, [new FixSuggestion("fix-1", "safe", "Do the thing.", ["show_guidance"])],
+            $"Summary of {id}.", null, priority, [new FixSuggestion("fix-1", "safe", "Do the thing.", [new ShowGuidance("update-bios")])],
             match, $"{id}.yaml");
 }

@@ -1,6 +1,6 @@
 # ADR 0022: The helper's list of fixes is compiled into it
 
-- **Status:** Proposed
+- **Status:** Accepted (approved by the owner with PR #65, 2026-12-23)
 - **Date:** 2026-12-23
 - **Builds on:** ADR 0002 (recipe IDs from the installed, signed library only)
 

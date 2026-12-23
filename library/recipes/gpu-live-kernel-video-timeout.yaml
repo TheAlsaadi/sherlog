@@ -1,5 +1,5 @@
 id: gpu-live-kernel-video-timeout
-version: 2
+version: 3
 title: Graphics timeout recovered without a blue screen (LiveKernelEvent 141 / 117)
 category: driver-reset
 references:
@@ -35,8 +35,8 @@ fixes:
       change_timeline: { kind: driver_update, device_class: Display, within_days: 14 }
     explain: "If your graphics driver was updated just before these resets started, going back to the previous version often stops them."
     actions:
-      - action: rollback_driver
-        params: { device_class: Display }
+      - action: show_guidance
+        params: { guide: roll-back-graphics-driver }
     verify:
       no_recurrence_days: 7
   - id: update-graphics-driver

@@ -1,6 +1,6 @@
 # Approved actions: what each one changes and how it's undone
 
-- **Status:** Waiting for the owner's review
+- **Status:** Approved by the owner (2026-12-23)
 - **Date:** 2026-12-23
 - **Decision:** [ADR 0020](adr/0020-approved-actions-for-the-first-release.md). Threats: [threat model](threat-model.md).
 

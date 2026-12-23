@@ -1,4 +1,5 @@
 using Sherlog.Core.Diagnosis;
+using Sherlog.Fixes.Actions;
 
 namespace Sherlog.Core.Recipes;
 
@@ -51,7 +52,7 @@ public sealed record RepeatRule(int Count, int Days);
 public sealed record StopCodePattern(int Count, int Days);
 
 /// <summary>A suggested fix. In Phase 1 it is shown, never run.</summary>
-public sealed record FixSuggestion(string Id, string Risk, string Explain, IReadOnlyList<string> Actions);
+public sealed record FixSuggestion(string Id, string Risk, string Explain, IReadOnlyList<FixAction> Actions);
 
 public sealed record RecipeLoadResult(IReadOnlyList<Recipe> Recipes, IReadOnlyList<RecipeError> Errors);
 

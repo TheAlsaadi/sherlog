@@ -324,7 +324,7 @@ Split into five sub-phases, each run through the full phase loop.
 
 ### 2A: Fix engine and approved actions (security-critical: 👤 OWNER approves PRs)
 
-- [ ] **Threat model** (`docs/threat-model.md`, STRIDE style) for the service, IPC, recipe library and updates. Review it with the owner before coding. *Written 2026-12-23; tick this when the owner has reviewed it.*
+- [x] **Threat model** (`docs/threat-model.md`, STRIDE style) for the service, IPC, recipe library and updates. Review it with the owner before coding. *Reviewed and approved by the owner on 2026-12-23 (PR #65).*
 - [ ] Add `Sherlog.Fixes` and `Sherlog.Fixer`, with tests. *Changed by ADR 0018 (owner decision): a one-shot admin helper behind the Windows permission prompt replaces the always-on service and its named pipe.* Task plan: `docs/plans/phase-2a-fix-engine.md`.
 - [ ] **Requests:** the helper accepts a recipe ID and fix ID, or an undo record ID, and nothing else. It looks them up in a list compiled into it (ADR 0022), never in recipe content from the caller.
 - [ ] Implement the six **approved actions** for the first release (Appendix C, ADR 0020), each with `Describe`, `Apply`, `Verify` and `Undo`.

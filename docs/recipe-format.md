@@ -134,9 +134,26 @@ pattern:
 | `id` | Lowercase words joined by `-`. |
 | `risk` | `safe`, `moderate` or `advanced`. |
 | `explain` | What the fix does and why, in plain words. |
-| `actions` | Steps from the approved-actions list only: `show_guidance`, `open_settings_page`, `open_url`, `verify_game_files`, `end_process`, `disable_startup_entry`, `rollback_driver`, `set_allowlisted_setting`, `run_system_check`. Each may have `params`. |
+| `actions` | Steps from the approved-actions list only (see "Approved actions"). |
 | `when` | Conditions that need the change timeline (Phase 2). Recorded now, not checked yet. |
 | `verify.no_recurrence_days` | How many crash-free days count as "fixed". |
+
+### Approved actions
+
+| Action | `params` | Lowest `risk` | Allowed when Unclear |
+|---|---|---|---|
+| `show_guidance` | `guide`: a guide name, for example `update-bios` | `safe` | Yes |
+| `open_settings_page` | `uri`: one of the approved `ms-settings:` pages | `safe` | Yes |
+| `open_url` | `url`: an `https://` link to an approved site | `safe` | Yes |
+| `verify_game_files` | none: Sherlog finds the game itself | `safe` | Yes |
+| `run_system_check` | `check`: `dism` or `sfc` | `moderate` | Yes: it only looks, and offers the repair if it finds damage |
+| `disable_startup_entry` | `program`: a file name such as `Example.exe` | `moderate` | **No** |
+
+- A recipe with a missing, extra or unapproved parameter doesn't load.
+- `run_system_check` and `disable_startup_entry` must be the only action in their fix, so one approval means one change.
+- The approved sites and pages are in `src/Sherlog.Fixes/Actions/AllowedLinks.cs`. Adding one needs the owner's approval.
+- The reasons are in [approved-actions.md](approved-actions.md), [ADR 0020](adr/0020-approved-actions-for-the-first-release.md)
+  and [ADR 0021](adr/0021-changes-need-likely-or-confirmed.md).
 
 ### Examples
 
@@ -148,4 +165,5 @@ Each entry under `examples` is the evidence of one crash this recipe must explai
 dotnet test
 ```
 
-CI also validates every file in `library/recipes/` against the schema.
+CI also validates every file in `library/recipes/` against the schema. The schema checks a fix's shape only; the tests
+check the approved actions and their parameters.
