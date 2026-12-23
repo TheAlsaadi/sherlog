@@ -31,6 +31,10 @@ public sealed class EvidenceReader(IRecordSource source)
             .Where(c => c.Time >= since)
             .ToList();
 
+        // One black screen leaves two reports: 0x1a8 from Windows' graphics kernel and 0x1b8 from the graphics driver.
+        fromLogs.RemoveAll(c => IsReport(c, "0x000001b8")
+            && fromLogs.Any(k => IsReport(k, "0x000001a8") && (k.Time - c.Time).Duration() <= TwinWindow));
+
         // A blue screen also leaves a Kernel-Power 41 event with the same bug-check code; count it once.
         fromLogs.RemoveAll(c => c.Source == EvidenceSources.UnexpectedShutdown && fromLogs.Any(b => IsBlueScreenTwin(b, c)));
 
@@ -51,6 +55,10 @@ public sealed class EvidenceReader(IRecordSource source)
             .ThenBy(c => c.Id, StringComparer.Ordinal)
             .ToList();
     }
+
+    private static bool IsReport(CrashEvent crash, string code) =>
+        crash.Source == EvidenceSources.ErrorReport
+        && string.Equals(crash.BugCheckCode, code, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsBlueScreenTwin(CrashEvent bugCheck, CrashEvent shutdown) =>
         bugCheck.Source == EvidenceSources.BugCheck
