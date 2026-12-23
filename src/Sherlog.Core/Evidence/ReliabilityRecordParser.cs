@@ -48,6 +48,7 @@ public static class ReliabilityRecordParser
                 FaultingModule = CrashEvent.FileNameOnly(Insert(3)),
                 ModuleVersion = Insert(4),
                 ExceptionCode = CrashEvent.NormalizeCode(Insert(6)),
+                InOwnFolder = AppFolder.Contains(Insert(10), Insert(11)),
             },
             ("Application Hang", 1002) => crash with
             {

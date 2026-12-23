@@ -48,7 +48,10 @@ internal static class CrashDescriber
         }
 
         var where = module is null ? "Windows recorded the failure" : $"Windows recorded the failure in {module}";
-        return $" {where}{Code(code, "error")}.";
+        var whose = !c.InOwnFolder || module is null ? string.Empty
+            : string.Equals(module, c.AppName, StringComparison.OrdinalIgnoreCase) ? ", its own program file"
+            : $", a file in {c.AppName}'s own folder";
+        return $" {where}{whose}{Code(code, "error")}.";
     }
 
     private static string Code(string? code, string label) => code is null ? string.Empty : $" ({label} {code})";

@@ -1,9 +1,10 @@
 # Gate 1: Prove it (draft)
 
-- **Status:** In progress. Seeded crashes, timing and, since 2026-12-23, the **accuracy line pass**: on `gate-1c`,
-  10 of 11 confident answers were right (91%), with no wrong Confirmed (section 3e).
-- **Waiting on:** the Unclear share: 100% on 2 real PCs, at most 40% allowed. Section 4 shows why better recipes alone
-  can't reach 40% on these PCs, so the line needs an owner decision.
+- **Status:** **Passed.** Every line passes, and the owner signed off on 2026-12-23. Phase 2 can start.
+- **Read this first:** the last line passes because its rule changed. The old rule, at most 40% Unclear, was failing at
+  100%. The owner replaced it because the records don't support better answers (ADR 0017, section 4).
+- **Carried over, not blocking:** both field bundles are labeled `unknown` or not at all, so they say nothing about
+  accuracy. A follow-up is only possible if a fix is tried (issues #10 and #18 stay open for that).
 
 ## Gate checks
 
@@ -11,10 +12,10 @@
 |---|---|---|
 | 100% of seeded crashes read and matched | 4 of 4 | Passed |
 | ≥ 10 cases with a Confirmed or Likely answer, ≥ 80% of them correct, on ≥ 30 solved public cases (ADR 0012; counted per case since ADR 0014) | `gate-1c` (44 cases): **11 answers, 10 correct (91%)**. Earlier sets are development sets (ADR 0011, ADR 0013) | Passed |
-| No more than 1 wrong Confirmed | 0 (public cases and field bundles) | Passed on public cases; field bundles still open |
-| No more than 40% of crashes Unclear, on ≥ 2 real PCs | **100% (37 of 37) on 2 PCs**; counted over every crash (ADR 0009) | Failing |
+| No more than 1 wrong Confirmed | 0 (public cases and field bundles) | Passed |
+| Every crash on ≥ 2 real PCs gets a useful answer (ADR 0017) | 37 of 37 crashes on 2 PCs. Reported, not a gate line: 100% Unclear | Passed |
 | `sherlog explain` under 5 s on a typical PC | Median 2.40 s (dev PC), 3.12 s (owner's laptop) | Passed |
-| Results and misses written here | This file | In progress |
+| Results and misses written here | This file | Passed |
 
 ## 1. Seeded crashes: 4 of 4
 
@@ -379,21 +380,32 @@ So far: 2 bundles, none with a known cause, 0 Confirmed or Likely answers,
 
 | What Windows recorded | Crashes | What Sherlog could honestly say |
 |---|---|---|
-| A program failed in its own or its maker's files, or stopped on its own error | 20 | **Which program** is at fault, but not why |
+| A program failed in its own folder's files | 14 | **Which program** it points to, but not why |
+| A program stopped on its own error | 3 | **Which program** it was, but not why |
+| A program failed in a file from elsewhere, or one already unloaded | 4 | Probably that program, but the paths don't prove it |
 | App stopped responding | 6 | Nothing: Windows records no reason |
 | Background graphics and hardware reports | 6 | What happened, not why. Newer Windows also masks the trigger |
 | Shutdown without a blue screen | 2 | Nothing: a power cut and a held power button look the same |
-| App failed inside a shared Windows or .NET file | 3 | Nothing: the file named is rarely the one at fault |
+| App failed inside a shared Windows file | 2 | Nothing: the file named is rarely the one at fault |
 
-- **As the line reads now**, a confident answer names the cause. For these 37 crashes the records support none.
-- **If "it's this program, not your PC" also counted**, the best case is 20 explained and 17 Unclear: **46%**, still over.
+- **As the 40% line read**, a confident answer names the cause. For these 37 crashes the records support none.
+- **If "it's this program, not your PC" also counted**, the best case is 21 explained and 16 Unclear: **43%**, still over.
 - Guessing would pass the line and break the promise the accuracy line just showed Sherlog keeps.
 - Neither PC has a game crash in its records, so they say little about gamers' PCs.
+
+### The rule that replaced it: a useful answer to every crash (ADR 0017)
+
+Every answer on both PCs was read on 2026-12-23. All 37 crashes (22 groups) say what happened and give at least one thing
+to try. 14 crashes also say which program they point to, from the recorded file paths. All 37 stay Unclear.
+
+- **Thin answers:** 7 crashes in 5 groups have no recipe and only general advice, such as "check for updates".
+- **Not tested:** whether people find these answers useful, and how the program answer does on a gaming PC, where mods and
+  overlays often sit in the game's folder. The public cases can't show it either: they have no file paths.
 
 ## How Gate 1 counts Unclear (decided)
 
 The owner decided on 2026-11-26 to **count every crash Sherlog shows**, background live-kernel reports included
-(ADR 0009). The gate line uses `sherlog eval`'s Unclear share over crashes; the share over groups is shown for context
+(ADR 0009). Since ADR 0017 the share is reported and is no longer a gate line. It is `sherlog eval`'s Unclear share over crashes; the share over groups is shown for context
 only.
 
 This is strict. On the dev PC, **41 of 44 crashes** in the last 90 days came out Unclear, and about half of them are
@@ -403,4 +415,7 @@ stops one hiccup from counting as several crashes. Hiding records is not a fix.
 
 ## Misses
 
-None recorded yet.
+- **Wrong confident answer on the frozen set:** pc-2018. Sherlog said unstable hardware (Likely); the poster's fix was
+  removing Razer Synapse.
+- **No confident answer:** 33 of the 44 `gate-1c` cases, and all 37 field crashes (sections 3e and 4).
+- Misses on the earlier development sets are listed in sections 3 and 3b.

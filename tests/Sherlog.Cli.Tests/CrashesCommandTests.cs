@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Sherlog.Core.Tests;
 
 namespace Sherlog.Cli.Tests;
 
@@ -23,6 +24,33 @@ public class CrashesCommandTests
         Assert.Contains("3 times", text);
         Assert.Contains("g-", text);
         Assert.Contains("sherlog explain", text);
+    }
+
+    [Fact]
+    public void Crashes_names_the_app_when_the_diagnosis_does_not()
+    {
+        // The hang recipe's text is general ("The app stopped responding…"), so the list has to say which app.
+        var cli = new CliHarness();
+        cli.Source.Events.Add(Fixture.Event("Application", "app-hang-1002.xml"));
+
+        cli.Run("crashes", "--library", Repo.Path("library", "recipes"));
+
+        var text = cli.Out.ToString();
+        Assert.Contains("The app stopped responding", text);
+        Assert.Contains("Happened once in SherlogTestGame.exe, last on", text);
+    }
+
+    [Fact]
+    public void Explain_without_a_recipe_presents_its_advice_as_advice()
+    {
+        var cli = new CliHarness();
+        cli.Source.AddAppError(1, CliHarness.Now.AddDays(-1));
+
+        cli.Run("explain", "--latest", "--library", CliHarness.ValidRecipes);
+
+        var text = cli.Out.ToString();
+        Assert.Contains("What this means and what you can try", text);
+        Assert.DoesNotContain("Why this happens", text);
     }
 
     [Fact]

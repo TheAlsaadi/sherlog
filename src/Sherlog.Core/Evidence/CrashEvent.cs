@@ -6,6 +6,7 @@ namespace Sherlog.Core.Evidence;
 /// One recorded crash, parsed from a raw Windows record.
 /// Codes are normalized to lowercase "0x" + 8 hex digits; names are file names without paths; times are UTC.
 /// </summary>
+/// <param name="InOwnFolder">Windows recorded that the failing file sits in the app's own folder.</param>
 public sealed record CrashEvent(
     string Id,
     DateTimeOffset Time,
@@ -20,7 +21,8 @@ public sealed record CrashEvent(
     string? BugCheckCode,
     string? EventName,
     string? Message,
-    string? ReportId = null)
+    string? ReportId = null,
+    bool InOwnFolder = false)
 {
     /// <summary>
     /// Normalizes an exception or bug-check code to "0x" + 8 lowercase hex digits.

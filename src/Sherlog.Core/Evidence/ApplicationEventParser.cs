@@ -32,6 +32,7 @@ public static partial class ApplicationEventParser
                 FaultingModule = CrashEvent.FileNameOnly(xml.Data("ModuleName", 3)),
                 ModuleVersion = xml.Data("ModuleVersion", 4),
                 ExceptionCode = CrashEvent.NormalizeCode(xml.Data("ExceptionCode", 6)),
+                InOwnFolder = AppFolder.Contains(xml.Data("AppPath", 10), xml.Data("ModulePath", 11)),
             },
             ("Application Hang", 1002) => Crash(xml, record, EvidenceSources.ApplicationHang) with
             {

@@ -302,16 +302,16 @@ sherlog/
 - [x] `sherlog eval` also reads public case files (`*.yaml`) and reports them apart from bundles (ADR 0010).
 - [x] Collect and freeze the first set of solved public cases (`tests/public-cases/gate-1/`, then the fresh set `tests/public-cases/gate-1b/` with 30 cases).
 - [x] **Mixed blue-screen rule** (ADR 0013): a recipe can match a pattern across a PC's blue screens; `hardware-unstable-mixed-bluescreens` says Likely for 3 or more different stop codes within 30 days. It was designed from `gate-1b`'s misses, so `gate-1b` is now a development set. The labeling convention and the duplicate-thread rule in `tests/public-cases/README.md` were tightened.
-- [ ] Collect and freeze a fresh set `tests/public-cases/gate-1c/` (at least 30 cases, no thread already used in `gate-1` or `gate-1b`, labeled with the new convention) and score Gate 1's accuracy line on it.
+- [x] Collect and freeze a fresh set `tests/public-cases/gate-1c/` (at least 30 cases, no thread already used in `gate-1` or `gate-1b`, labeled with the new convention) and score Gate 1's accuracy line on it.
 
 ### Gate 1
-*Changed by ADR 0010 (2026-11-27): accuracy is measured on solved public cases; the Unclear share stays on real PCs. Changed by ADR 0012: the accuracy line needs at least 10 confident answers. Changed by ADR 0014: public cases are counted once each (one PC), not per problem.*
+*Changed by ADR 0010 (2026-11-27): accuracy is measured on solved public cases; the Unclear share stays on real PCs. Changed by ADR 0012: the accuracy line needs at least 10 confident answers. Changed by ADR 0014: public cases are counted once each (one PC), not per problem. Changed by ADR 0017 (owner decision): a useful answer to every crash replaces the 40% limit on Unclear.*
 - [x] **100%** of seeded crashes are read and matched correctly
 - [x] At least **10** cases with a Confirmed or Likely answer, and at least **80%** of them correct (every confident answer in the case right; ADR 0014), on a frozen set of at least **30 solved public cases** labeled `confirmed-by-fix` or `owner-reported` (`gate-1c`, 2026-12-23: 10 of 11 correct, 91%, on 44 cases)
-- [ ] **No more than 1** Confirmed diagnosis is wrong, across public cases and field bundles
-- [ ] No more than **40%** of crashes end up Unclear, counted over every crash Sherlog shows in field bundles from at least 2 real PCs, background live-kernel reports included (ADR 0009). Public cases don't count toward this share
+- [x] **No more than 1** Confirmed diagnosis is wrong, across public cases and field bundles
+- [x] On at least 2 real PCs, **every crash Sherlog shows** gets a useful answer: what happened, which program it points to when the records show it, and at least one thing to try (ADR 0017; 37 of 37 crashes on 2 PCs). The Unclear share over every crash is reported but is not a gate line
 - [x] `sherlog explain` answers in under 5 seconds on a typical PC
-- [ ] Results and the list of misses written to `docs/gates/phase-1.md`. **If the gate fails, improve the recipes and repeat. Do not start Phase 2.**
+- [x] Results and the list of misses written to `docs/gates/phase-1.md`. **If the gate fails, improve the recipes and repeat. Do not start Phase 2.**
 
 ---
 
