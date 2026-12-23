@@ -152,6 +152,72 @@ public class EvidenceReaderTests
         Assert.Empty(crashes);
     }
 
+    // A live-kernel report event. The dump's file name carries the PC's local time, like WATCHDOG-20261018-0954.dmp.
+    private static RawEventRecord KernelReport(int record, string code, DateTimeOffset logged, DateTimeOffset? happened)
+    {
+        var folder = code == "1b8" ? "WATCHDOG4400" : "WATCHDOG";
+        var file = happened is { } h
+            ? $@"\\?\C:\WINDOWS\LiveKernelReports\{folder}\{folder}-{h.ToLocalTime():yyyyMMdd-HHmm}.dmp"
+            : string.Empty;
+        return new RawEventRecord("Application", $"""
+            <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System>
+            <Provider Name='Windows Error Reporting'/><EventID>1001</EventID>
+            <TimeCreated SystemTime='{logged.UtcDateTime:yyyy-MM-ddTHH:mm:ss}Z'/><EventRecordID>{record}</EventRecordID></System>
+            <EventData><Data Name='EventName'>LiveKernelEvent</Data><Data Name='P1'>{code}</Data>
+            <Data Name='AttachedFiles'>{file} C:\WINDOWS\SystemTemp\WER-1-0.sysdata.xml</Data>
+            <Data Name='ReportId'>report-{record}</Data></EventData></Event>
+            """, null);
+    }
+
+    [Fact]
+    public void A_report_is_dated_by_its_dump_when_the_log_only_has_a_later_retry()
+    {
+        // The Application log had rolled over: only a retry from T0 is left of a report made 24 days earlier.
+        var source = new FakeRecordSource();
+        source.Events.Add(KernelReport(1, "193", logged: T0, happened: T0.AddDays(-24)));
+
+        var crash = Assert.Single(new EvidenceReader(source).ReadCrashes(LongAgo));
+
+        Assert.Equal(T0.AddDays(-24), crash.Time);
+    }
+
+    [Fact]
+    public void A_report_whose_dump_predates_the_window_is_not_a_recent_crash()
+    {
+        var source = new FakeRecordSource();
+        source.Events.Add(KernelReport(1, "193", logged: T0, happened: T0.AddDays(-400)));
+
+        Assert.Empty(new EvidenceReader(source).ReadCrashes(T0.AddDays(-90)));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(3)]
+    public void A_report_without_an_earlier_dump_date_keeps_its_logged_time(int? daysLater)
+    {
+        // No dump named, or a dump "from the future" (the clock was changed): the log's own time is the better guess.
+        var source = new FakeRecordSource();
+        source.Events.Add(KernelReport(1, "193", T0, daysLater is { } d ? T0.AddDays(d) : null));
+
+        Assert.Equal(T0, Assert.Single(new EvidenceReader(source).ReadCrashes(LongAgo)).Time);
+    }
+
+    [Fact]
+    public void One_black_screen_is_one_crash_not_two()
+    {
+        // Windows saves 0x1a8 (its graphics kernel) and 0x1b8 (the graphics driver) for the same black screen.
+        var source = new FakeRecordSource();
+        source.Events.Add(KernelReport(1, "1a8", T0, T0.AddDays(-5)));
+        source.Events.Add(KernelReport(2, "1b8", T0, T0.AddDays(-5)));
+        source.Events.Add(KernelReport(3, "1a8", T0, T0.AddDays(-9)));
+        source.Events.Add(KernelReport(4, "1b8", T0, T0.AddDays(-9)));
+        source.Events.Add(KernelReport(5, "1b8", T0, T0.AddDays(-12)));
+
+        var ids = new EvidenceReader(source).ReadCrashes(LongAgo).Select(c => c.Id);
+
+        Assert.Equal(["app-1", "app-3", "app-5"], ids);
+    }
+
     [Fact]
     public void Results_are_newest_first()
     {

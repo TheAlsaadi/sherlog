@@ -2,8 +2,8 @@
 
 - **Status:** In progress. Seeded crashes, timing and, since 2026-12-23, the **accuracy line pass**: on `gate-1c`,
   10 of 11 confident answers were right (91%), with no wrong Confirmed (section 3e).
-- **Waiting on:** the Unclear share, the one line left. It needs a second real PC's bundle and far fewer Unclear answers
-  on real PCs (100% now, at most 40% allowed).
+- **Waiting on:** the Unclear share: 100% on 2 real PCs, at most 40% allowed. Section 4 shows why better recipes alone
+  can't reach 40% on these PCs, so the line needs an owner decision.
 
 ## Gate checks
 
@@ -12,7 +12,7 @@
 | 100% of seeded crashes read and matched | 4 of 4 | Passed |
 | ≥ 10 cases with a Confirmed or Likely answer, ≥ 80% of them correct, on ≥ 30 solved public cases (ADR 0012; counted per case since ADR 0014) | `gate-1c` (44 cases): **11 answers, 10 correct (91%)**. Earlier sets are development sets (ADR 0011, ADR 0013) | Passed |
 | No more than 1 wrong Confirmed | 0 (public cases and field bundles) | Passed on public cases; field bundles still open |
-| No more than 40% of crashes Unclear, on ≥ 2 real PCs | 100% (24 of 24) on 1 PC; counted over every crash (ADR 0009) | Pending |
+| No more than 40% of crashes Unclear, on ≥ 2 real PCs | **100% (37 of 37) on 2 PCs**; counted over every crash (ADR 0009) | Failing |
 | `sherlog explain` under 5 s on a typical PC | Median 2.40 s (dev PC), 3.12 s (owner's laptop) | Passed |
 | Results and misses written here | This file | In progress |
 
@@ -327,14 +327,14 @@ threads. Fifteen met the rules, and an audit removed one, so fourteen cases were
 - Three new cases rest on thin evidence: pc-2032, pc-2036 and pc-2038 (a short or unstated time without a crash).
   Sherlog said Unclear on all three, so they don't affect the line.
 
-## 4. Field bundles: 1 received, 0 counting
+## 4. Field bundles: 2 received, 0 counting toward accuracy
 
 To fill in as bundles are labeled: precision by label strength, wrong Confirmed, Unclear share (over crashes and over
 groups), number of qualifying bundles, and every miss. Bundles stay outside the repo (`docs/field-test.md`); this file
 describes them by category only.
 
-`sherlog eval` so far: 1 bundle, **0 qualifying** (gate needs 10), 0 of 0 Confirmed or Likely, 0 wrong Confirmed,
-**Unclear 24 of 24 crashes (100%)**, 14 of 14 groups.
+So far: 2 bundles, none with a known cause, 0 Confirmed or Likely answers,
+**Unclear 37 of 37 crashes (100%)**, 22 of 22 groups.
 
 ### own-01: the owner's laptop, 2026-11-27
 
@@ -364,6 +364,31 @@ describes them by category only.
   before writing recipes from this.
 - **Fixed from this bundle:** question 1 listed the chat app twice with no way to tell the two apart. The choices now
   show when each one last happened.
+
+### own-02: the dev PC, 2026-12-23
+
+- **Collected with** `sherlog collect --no-questions`. 13 crashes in 8 groups over 90 days, all Unclear. No labels.
+- **It first showed 35 crashes.** 22 were old background reports dated wrongly, or second copies of one black screen.
+  Fixed in ADR 0016.
+- **What was Unclear:** 4 black-screen reports, 2 other background reports, 2 shutdowns without a blue screen, 3 app
+  hangs and 2 Office crashes.
+
+### Can 40% be reached on these two PCs? Not honestly
+
+40% of 37 crashes allows 14 Unclear, so 23 would need a Confirmed or Likely answer.
+
+| What Windows recorded | Crashes | What Sherlog could honestly say |
+|---|---|---|
+| A program failed in its own or its maker's files, or stopped on its own error | 20 | **Which program** is at fault, but not why |
+| App stopped responding | 6 | Nothing: Windows records no reason |
+| Background graphics and hardware reports | 6 | What happened, not why. Newer Windows also masks the trigger |
+| Shutdown without a blue screen | 2 | Nothing: a power cut and a held power button look the same |
+| App failed inside a shared Windows or .NET file | 3 | Nothing: the file named is rarely the one at fault |
+
+- **As the line reads now**, a confident answer names the cause. For these 37 crashes the records support none.
+- **If "it's this program, not your PC" also counted**, the best case is 20 explained and 17 Unclear: **46%**, still over.
+- Guessing would pass the line and break the promise the accuracy line just showed Sherlog keeps.
+- Neither PC has a game crash in its records, so they say little about gamers' PCs.
 
 ## How Gate 1 counts Unclear (decided)
 
