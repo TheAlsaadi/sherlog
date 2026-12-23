@@ -1,8 +1,10 @@
 # Gate 1: Prove it (draft)
 
-- **Status:** **Every line passes** (2026-12-23), waiting for the owner's sign-off before Phase 2.
+- **Status:** **Passed.** Every line passes, and the owner signed off on 2026-12-23. Phase 2 can start.
 - **Read this first:** the last line passes because its rule changed. The old rule, at most 40% Unclear, was failing at
   100%. The owner replaced it because the records don't support better answers (ADR 0017, section 4).
+- **Carried over, not blocking:** both field bundles are labeled `unknown` or not at all, so they say nothing about
+  accuracy. A follow-up is only possible if a fix is tried (issues #10 and #18 stay open for that).
 
 ## Gate checks
 
