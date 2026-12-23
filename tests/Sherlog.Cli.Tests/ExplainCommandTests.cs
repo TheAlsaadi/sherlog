@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Sherlog.Core.Tests;
 
 namespace Sherlog.Cli.Tests;
 
@@ -37,6 +38,29 @@ public class ExplainCommandTests
         Assert.Contains(steps, l => l.Contains("Roll Back Driver", StringComparison.Ordinal));
         Assert.Contains(steps, l => l.Contains("Source: https://support.microsoft.com/", StringComparison.Ordinal));
         Assert.DoesNotContain(lines[(second + 1)..], l => l.Contains("Source:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Explain_still_works_when_a_guide_is_malformed()
+    {
+        var dir = Directory.CreateTempSubdirectory("sherlog-library-");
+        try
+        {
+            dir.CreateSubdirectory("schema");
+            dir.CreateSubdirectory("guides");
+            File.Copy(Repo.SchemaPath, Path.Combine(dir.FullName, "schema", "recipe.schema.json"));
+            File.WriteAllText(Path.Combine(dir.FullName, "guides", "broken.md"), "no title");
+            var cli = new CliHarness { LibraryRoot = dir.FullName };
+            cli.AddNvidiaResets(1);
+
+            Assert.Equal(0, cli.Run("explain", "--latest", "--library", CliHarness.ValidRecipes));
+            Assert.Contains("What you can try", cli.Out.ToString());
+            Assert.Contains("broken.md", cli.Error.ToString());
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
     }
 
     [Fact]
