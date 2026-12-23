@@ -1,5 +1,7 @@
 using System.Globalization;
 using Sherlog.Core.Diagnosis;
+using Sherlog.Core.Recipes;
+using Sherlog.Fixes.Actions;
 
 namespace Sherlog.Cli.Output;
 
@@ -41,7 +43,7 @@ internal static class TextRenderer
         w.WriteLine("For details and what to try, run: sherlog explain <id>");
     }
 
-    public static void Explain(TextWriter w, Diagnosis d)
+    public static void Explain(TextWriter w, Diagnosis d, IReadOnlyDictionary<string, Guide> guides)
     {
         w.WriteLine($"{d.Confidence}: {d.Summary}");
         w.WriteLine(Meaning(d.Confidence));
@@ -61,13 +63,35 @@ internal static class TextRenderer
         {
             w.WriteLine();
             w.WriteLine("What you can try");
+            var guideShown = false;
             for (var i = 0; i < d.Fixes.Count; i++)
             {
                 w.WriteLine($"  {i + 1}. {d.Fixes[i].Explain} ({d.Fixes[i].Risk} risk)");
+
+                // Only the first guide's steps: all of them would bury the list of things to try.
+                if (!guideShown && d.Fixes[i].Actions.OfType<ShowGuidance>().FirstOrDefault() is { } action
+                    && guides.TryGetValue(action.Guide, out var guide))
+                {
+                    guideShown = true;
+                    Steps(w, guide);
+                }
             }
         }
 
         w.WriteLine();
         w.WriteLine(NoChangesLine);
+    }
+
+    private static void Steps(TextWriter w, Guide guide)
+    {
+        w.WriteLine();
+        w.WriteLine($"     How to: {guide.Title}");
+        for (var i = 0; i < guide.Steps.Count; i++)
+        {
+            w.WriteLine($"       {i + 1}) {guide.Steps[i]}");
+        }
+
+        w.WriteLine($"     Source: {guide.Source}");
+        w.WriteLine();
     }
 }

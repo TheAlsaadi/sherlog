@@ -25,6 +25,8 @@ internal sealed class CliHarness
     /// <summary>Where the guided collect (no command) saves its bundle; the real program uses the Desktop.</summary>
     public string DefaultFolder { get; set; } = Path.Combine(Path.GetTempPath(), "sherlog-tests-default-folder-unused");
 
+    public string LibraryRoot { get; set; } = Repo.Path("library");
+
     public int Run(params string[] args)
     {
         var env = new CliEnvironment(
@@ -37,7 +39,7 @@ internal sealed class CliHarness
             Out: Out,
             Error: Error,
             Clock: new FakeTimeProvider(Now),
-            LibraryRoot: Repo.Path("library"),
+            LibraryRoot: LibraryRoot,
             ReadLine: () => Input.Count > 0 ? Input.Dequeue() : null,
             TimeZone: TimeZoneInfo.Utc,
             SystemInfo: () => System,

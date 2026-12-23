@@ -115,10 +115,10 @@ JSON output keeps `actions` as a list of action names, so existing readers don't
 
 **Interfaces — Produces:** `public sealed record Guide(string Id, string Title, IReadOnlyList<string> Steps, string Source)`; `GuideLibrary.Load(string folder) : IReadOnlyDictionary<string, Guide>`. Format: a `#` title, numbered steps, and a last line `Source: https://…`.
 
-- [ ] **Step 1:** Tests: `Every_guide_named_in_a_recipe_exists`; `Every_guide_is_used`; `Every_guide_has_steps_and_a_source`; `Explain_prints_the_steps_of_the_first_guide`.
-- [ ] **Step 2:** Run → FAIL, listing the missing guides.
-- [ ] **Step 3:** Write the guides from the recipes' own sources, at most 8 steps each, then a `design:ux-copy` pass. No guide may tell people to turn off a security feature.
-- [ ] **Step 4:** Run → PASS. Commit `feat(library): guides for every suggested step`.
+- [x] **Step 1:** Tests: `Every_guide_named_in_a_recipe_exists`; `Every_guide_is_used`; `Every_guide_has_steps_and_a_source`; `Explain_prints_the_steps_of_the_first_guide`.
+- [x] **Step 2:** Run → FAIL, listing the missing guides.
+- [x] **Step 3:** Write the guides from the recipes' own sources, at most 8 steps each, then a `design:ux-copy` pass. No guide may tell people to turn off a security feature.
+- [x] **Step 4:** Run → PASS. Commit `feat(library): guides for every suggested step`.
 
 ---
 

@@ -19,6 +19,9 @@ internal static class Analysis
         return RecipeLoader.LoadFolders(folders, Path.Combine(env.LibraryRoot, "schema", "recipe.schema.json"));
     }
 
+    public static IReadOnlyDictionary<string, Guide> LoadGuides(CliEnvironment env) =>
+        GuideLibrary.Load(Path.Combine(env.LibraryRoot, "guides"));
+
     public static IReadOnlyList<Diagnosis> Run(CliEnvironment env, string? bundle, string[]? libraryFolders, int days)
     {
         if (days < 1)

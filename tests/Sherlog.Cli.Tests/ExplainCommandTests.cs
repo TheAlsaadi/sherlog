@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Sherlog.Core.Tests;
 
 namespace Sherlog.Cli.Tests;
 
@@ -20,6 +21,46 @@ public class ExplainCommandTests
         Assert.Contains("1. ", text);
         Assert.Contains("2. ", text);
         Assert.Contains("Sherlog only explains. It hasn't changed anything on your PC.", text);
+    }
+
+    [Fact]
+    public void Explain_prints_the_steps_of_the_first_guide()
+    {
+        var cli = new CliHarness();
+        cli.AddNvidiaResets(1);
+
+        cli.Run("explain", "--latest", "--library", CliHarness.ValidRecipes);
+
+        var lines = cli.Out.ToString().Split(Environment.NewLine);
+        var first = Array.FindIndex(lines, l => l.StartsWith("  1. ", StringComparison.Ordinal));
+        var second = Array.FindIndex(lines, l => l.StartsWith("  2. ", StringComparison.Ordinal));
+        var steps = lines[(first + 1)..second];
+        Assert.Contains(steps, l => l.Contains("Roll Back Driver", StringComparison.Ordinal));
+        Assert.Contains(steps, l => l.Contains("Source: https://support.microsoft.com/", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines[(second + 1)..], l => l.Contains("Source:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Explain_still_works_when_a_guide_is_malformed()
+    {
+        var dir = Directory.CreateTempSubdirectory("sherlog-library-");
+        try
+        {
+            dir.CreateSubdirectory("schema");
+            dir.CreateSubdirectory("guides");
+            File.Copy(Repo.SchemaPath, Path.Combine(dir.FullName, "schema", "recipe.schema.json"));
+            File.WriteAllText(Path.Combine(dir.FullName, "guides", "broken.md"), "no title");
+            var cli = new CliHarness { LibraryRoot = dir.FullName };
+            cli.AddNvidiaResets(1);
+
+            Assert.Equal(0, cli.Run("explain", "--latest", "--library", CliHarness.ValidRecipes));
+            Assert.Contains("What you can try", cli.Out.ToString());
+            Assert.Contains("broken.md", cli.Error.ToString());
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
     }
 
     [Fact]

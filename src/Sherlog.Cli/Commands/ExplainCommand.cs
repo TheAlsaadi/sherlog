@@ -1,5 +1,6 @@
 using System.CommandLine;
 using Sherlog.Cli.Output;
+using Sherlog.Core.Recipes;
 
 namespace Sherlog.Cli.Commands;
 
@@ -50,11 +51,25 @@ internal static class ExplainCommand
             }
             else
             {
-                TextRenderer.Explain(env.Out, diagnosis);
+                TextRenderer.Explain(env.Out, diagnosis, GuidesOrWarning(env));
             }
 
             return 0;
         }));
         return command;
+    }
+
+    // The diagnosis matters more than the steps, so a bad guide never hides it.
+    private static IReadOnlyDictionary<string, Guide> GuidesOrWarning(CliEnvironment env)
+    {
+        try
+        {
+            return Analysis.LoadGuides(env);
+        }
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
+        {
+            env.Error.WriteLine($"Couldn't load the step-by-step guides: {ex.Message}");
+            return new Dictionary<string, Guide>();
+        }
     }
 }
