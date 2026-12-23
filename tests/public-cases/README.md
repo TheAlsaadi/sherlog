@@ -459,3 +459,5 @@ Borderline rules, fixed before any case was scored:
 - The crash must not come back later in the thread.
 - For blue screens, every stop code the poster's PC recorded before the fix is listed, including ones raised while
   Windows' Driver Verifier was on.
+- A dump whose bucket starts with `LKD_` is a live-kernel report (`wer`), not a blue screen, even though its analysis
+  prints a bug-check code. pc-2028 was corrected for this after scoring (`docs/gates/phase-1.md`, 3d).
