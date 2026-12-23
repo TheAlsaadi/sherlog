@@ -1,0 +1,15 @@
+format: 1
+id: pc-2032
+source_url: https://learn.microsoft.com/en-us/answers/a/7609088
+# This answer link belongs to Microsoft Q&A question 4018130.
+retrieved: 2026-12-23
+query: q403
+windows: Windows 11 23H2
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000001e"
+  - source: kernel-power
+truth:
+  true_cause: none:paging-file-too-small
+  label_strength: owner-reported
+  evidence: "Repeated blue screens; two days without one after setting a larger fixed paging file."

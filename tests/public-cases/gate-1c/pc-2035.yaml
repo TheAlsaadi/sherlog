@@ -1,0 +1,16 @@
+format: 1
+id: pc-2035
+source_url: https://learn.microsoft.com/en-us/answers/a/6976651
+# This answer link belongs to Microsoft Q&A question 4156015.
+retrieved: 2026-12-23
+query: q413
+windows: Windows 11
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x000000c2"
+    count: 3
+  - source: kernel-power
+truth:
+  true_cause: none:avira-antivirus
+  label_strength: owner-reported
+  evidence: "Bad-pool blue screens went on after a network driver reinstall and ended when Avira was uninstalled."

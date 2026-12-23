@@ -1,0 +1,14 @@
+format: 1
+id: pc-2040
+source_url: https://learn.microsoft.com/en-us/answers/a/12189448
+# This answer link belongs to Microsoft Q&A question 5496042.
+retrieved: 2026-12-23
+query: q425
+windows: Windows 11 24H2
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x00000133"
+truth:
+  true_cause: none:faulty-graphics-card
+  label_strength: owner-reported
+  evidence: "Watchdog blue screens; replacing the graphics card under warranty solved them."

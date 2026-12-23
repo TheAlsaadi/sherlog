@@ -1,0 +1,13 @@
+format: 1
+id: pc-2043
+source_url: https://learn.microsoft.com/en-us/answers/questions/4175820/dll-error
+retrieved: 2026-12-23
+query: q432
+windows: Windows 11
+crashes:
+  - source: app-popup
+    faulting_module: msvcr100.dll
+truth:
+  true_cause: runtime-vcredist-legacy-missing
+  label_strength: owner-reported
+  evidence: "An app could not start without msvcr100.dll; installing the Visual C++ package fixed it."

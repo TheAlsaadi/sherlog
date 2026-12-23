@@ -1,0 +1,15 @@
+format: 1
+id: pc-2031
+source_url: https://steamcommunity.com/app/275850/discussions/1/592889567447625305
+retrieved: 2026-12-23
+query: q401
+windows: Windows 11 Pro
+crashes:
+  - source: application-error
+    app_name: NMS.exe
+    faulting_module: nvoglv64.dll
+    exception_code: "0xc0000005"
+truth:
+  true_cause: gpu-nvidia-driver-dll-crash
+  label_strength: owner-reported
+  evidence: "The game crashed in the NVIDIA OpenGL driver; turning off DLSS Frame Generation stopped it."

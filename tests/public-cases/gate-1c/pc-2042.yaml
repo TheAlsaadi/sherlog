@@ -1,0 +1,14 @@
+format: 1
+id: pc-2042
+source_url: https://learn.microsoft.com/en-us/answers/a/12535841
+# This answer link belongs to Microsoft Q&A question 5734895.
+retrieved: 2026-12-23
+query: q429
+windows: Windows 11
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x00000133"
+truth:
+  true_cause: bsod-dpc-watchdog-violation
+  label_strength: owner-reported
+  evidence: "Watchdog blue screens; after going back to an older AMD graphics driver the poster said it seems resolved."

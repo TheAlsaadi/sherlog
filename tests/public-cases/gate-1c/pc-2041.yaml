@@ -1,0 +1,19 @@
+format: 1
+id: pc-2041
+source_url: https://forums.tomshardware.com/threads/random-bsods-related-to-memory-yet-no-errors-reported-in-memtest86.3832829/page-3
+retrieved: 2026-12-23
+query: q427
+windows: Windows 11
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+  - source: bugcheck
+    bugcheck_code: "0x1000007e"
+  - source: bugcheck
+    bugcheck_code: "0x00000139"
+  - source: bugcheck
+    bugcheck_code: "0x0000007a"
+truth:
+  true_cause: hardware-unstable-mixed-bluescreens
+  label_strength: confirmed-by-fix
+  evidence: "Four different stop codes; about two weeks without a blue screen after going back to an older memory kit."

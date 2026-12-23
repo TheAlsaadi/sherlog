@@ -1,0 +1,13 @@
+format: 1
+id: pc-2044
+source_url: https://community.frame.work/t/solved-weird-crashing-on-windows-11/65909
+retrieved: 2026-12-23
+query: q434
+windows: Windows 11
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x000000ef"
+truth:
+  true_cause: bsod-critical-process-died
+  label_strength: owner-reported
+  evidence: "Critical-process blue screens; a firmware update for the SSD fixed them."
