@@ -33,7 +33,8 @@ internal static class TextRenderer
             var count = d.Group.Crashes.Count == 1 ? "once" : $"{d.Group.Crashes.Count} times";
             var last = TimeZoneInfo.ConvertTime(d.Group.Latest.Time, tz).ToString("MMM d 'at' HH:mm", CultureInfo.InvariantCulture);
             w.WriteLine($"{d.Confidence,-10} {d.Summary}");
-            w.WriteLine($"{"",-10} Happened {count}, last on {last}. Id: {d.Group.Id}");
+            var app = d.Group.Latest.AppName is { } name && !d.Summary.Contains(name, StringComparison.OrdinalIgnoreCase) ? $" in {name}" : string.Empty;
+            w.WriteLine($"{"",-10} Happened {count}{app}, last on {last}. Id: {d.Group.Id}");
             w.WriteLine();
         }
 
@@ -48,7 +49,7 @@ internal static class TextRenderer
         if (d.Details is not null)
         {
             w.WriteLine();
-            w.WriteLine("Why this happens");
+            w.WriteLine(d.Recipe is null ? "What this means and what you can try" : "Why this happens");
             w.WriteLine($"  {d.Details}");
         }
 

@@ -1,6 +1,6 @@
 # ADR 0009: Gate 1's Unclear share counts every crash Sherlog shows
 
-- **Status:** Accepted (owner decision)
+- **Status:** Accepted (owner decision). The 40% limit was replaced by ADR 0017; the way of counting still applies
 - **Date:** 2026-11-26
 
 Gate 1 allows no more than 40% of crashes to end up Unclear (plan.md, Phase 1). We had to decide which crashes that

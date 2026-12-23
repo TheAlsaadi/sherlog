@@ -98,7 +98,7 @@ internal static class EvalCommand
             w.WriteLine($"Field bundles with counted labels: {r.Field.QualifyingBundles}.");
             Accuracy(w, r.Field, gateLine: r.CaseCount == 0);
             w.WriteLine($"  Wrong Confirmed: {r.Field.WrongConfirmed}.");
-            w.WriteLine($"  Unclear: {r.Field.UnclearCrashes} of {r.Field.Crashes} crashes ({Percent(r.Field.UnclearCrashes, r.Field.Crashes)}; gate allows 40%), "
+            w.WriteLine($"  Unclear: {r.Field.UnclearCrashes} of {r.Field.Crashes} crashes ({Percent(r.Field.UnclearCrashes, r.Field.Crashes)}; reported, not a gate line), "
                         + $"{r.Field.UnclearGroups} of {r.Field.Groups} problems.");
         }
 

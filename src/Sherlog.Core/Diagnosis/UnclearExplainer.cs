@@ -17,6 +17,11 @@ public static class UnclearExplainer
 
         return CrashKind.Of(latest) switch
         {
+            // The recorded path shows where it failed, not why, so this names the program and stays Unclear (ADR 0017).
+            CrashKind.App when latest.InOwnFolder => (
+                $"{app} {(repeated ? "keeps failing" : "failed")} in its own files. We don't know yet why.",
+                $"This points to {app}, or an add-on in its folder, more than to Windows. Update or reinstall {app} first. "
+                + "If several different apps fail like this, the PC itself, such as its memory, may be the cause."),
             CrashKind.App => (
                 repeated ? $"We don't know yet why {app} keeps closing." : $"We don't know yet why {app} closed.",
                 $"Check for updates to {app} and to your graphics driver. If it was a game, use its launcher to check the game files. "

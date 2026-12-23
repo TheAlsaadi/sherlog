@@ -38,6 +38,36 @@ public class ApplicationEventParserTests
         Assert.Equal("0xc0000005", crash.ExceptionCode);
     }
 
+    [Theory]
+    [InlineData(@"C:\Games\Fake\Game.exe", @"C:\Games\Fake\engine.dll", true)]
+    [InlineData(@"C:\Games\Fake\Game.exe", @"c:\games\fake\Game.exe", true)]
+    [InlineData(@"C:\Games\Fake\Game.exe", @"C:\Games\Fake\bin\engine.dll", true)]
+    [InlineData(@"C:\Windows\System32\drivers\Maker\Service.exe", @"C:\Windows\System32\drivers\Maker\agent.dll", true)]
+    [InlineData(@"C:\Games\Fake\Game.exe", @"C:\Games\Fake Two\engine.dll", false)]
+    [InlineData(@"C:\Games\Fake\Game.exe", @"C:\Windows\System32\ntdll.dll", false)]
+    [InlineData(@"C:\Games\Fake\Game.exe", "engine.dll", false)]
+    [InlineData(@"C:\Games\Fake\Game.exe", "", false)]
+    // Folders many programs share: the same folder says nothing about whose file it is.
+    [InlineData(@"C:\WINDOWS\system32\svchost.exe", @"C:\WINDOWS\System32\bcrypt.dll", false)]
+    [InlineData(@"C:\Windows\explorer.exe", @"C:\Windows\System32\shell32.dll", false)]
+    [InlineData(@"C:\Windows\SysWOW64\tool.exe", @"C:\Windows\SysWOW64\ntdll.dll", false)]
+    [InlineData(@"C:\Users\USER\Downloads\tool.exe", @"C:\Users\USER\Downloads\other.dll", false)]
+    [InlineData(@"D:\tool.exe", @"D:\Other\other.dll", false)]
+    // A program's own file is its own wherever it sits.
+    [InlineData(@"C:\Windows\System32\tool.exe", @"C:\Windows\System32\tool.exe", true)]
+    public void AppError_knows_when_the_failing_file_is_in_the_apps_own_folder(string app, string module, bool expected)
+    {
+        var record = Fixture.Event("Application", "app-error-1000-named.xml");
+        record = record with
+        {
+            Xml = record.Xml
+                .Replace(@"C:\Games\SherlogTestGame\SherlogTestGame.exe", app)
+                .Replace(@"C:\Games\SherlogTestGame\FakeOverlay64.dll", module),
+        };
+
+        Assert.Equal(expected, ApplicationEventParser.Parse(record)!.InOwnFolder);
+    }
+
     [Fact]
     public void AppHang_maps_app_name_and_version()
     {

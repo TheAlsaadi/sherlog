@@ -39,7 +39,7 @@ public sealed record SeededScore(int Labeled, int Correct);
 /// <param name="Groups">All crash groups in field bundles.</param>
 /// <param name="UnclearGroups">Of those, how many were diagnosed Unclear.</param>
 /// <param name="Crashes">All crashes in field bundles.</param>
-/// <param name="UnclearCrashes">Crashes in groups diagnosed Unclear (Gate 1 allows 40%).</param>
+/// <param name="UnclearCrashes">Crashes in groups diagnosed Unclear (reported, not a gate line; ADR 0017).</param>
 /// <param name="QualifyingBundles">Field bundles with at least one counted label (Gate 1 needs 10).</param>
 public sealed record FieldScore(
     IReadOnlyDictionary<string, StrengthScore> ByStrength,
