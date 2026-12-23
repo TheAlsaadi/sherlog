@@ -38,7 +38,7 @@
 
 **Pull requests and merging**
 - Claude Code opens a pull request for every branch with `gh pr create`.
-- Claude Code may merge its own pull request **after CI passes and the code-review skill has run**, **except** pull requests that touch `src/Sherlog.Service/`, the fix engine, IPC, the approved-actions list, signing, or release workflows. Those need **👤 OWNER** approval.
+- Claude Code may merge its own pull request **after CI passes and the code-review skill has run**, **except** pull requests that touch `src/Sherlog.Fixes/`, `src/Sherlog.Fixer/`, `src/Sherlog.Service/`, the fix engine, IPC, the approved-actions list, signing, or release workflows. Those need **👤 OWNER** approval.
 - Never force-push to `main`. Never bypass branch protection.
 
 ---
@@ -136,13 +136,15 @@ sherlog/
 ├─ src/
 │  ├─ Sherlog.Core/             ← evidence models, readers, recipe engine, diagnosis
 │  ├─ Sherlog.Cli/              ← `sherlog` command-line tool (Phase 1)
-│  ├─ Sherlog.Service/          ← recorder + fix executor, runs elevated (Phase 2)
+│  ├─ Sherlog.Fixes/            ← approved actions, undo records, fix engine (Phase 2A)
+│  ├─ Sherlog.Fixer/            ← one-shot admin helper, replaces an always-on service (ADR 0018)
 │  ├─ Sherlog.App/              ← WinUI 3 app (Phase 2D)
 │  └─ Sherlog.Mcp/              ← MCP server (Phase 4)
 ├─ tests/
 │  ├─ Sherlog.Core.Tests/
 │  ├─ Sherlog.Cli.Tests/
-│  ├─ Sherlog.Service.Tests/
+│  ├─ Sherlog.Fixes.Tests/
+│  ├─ Sherlog.Fixer.Tests/
 │  └─ fixtures/                 ← synthetic or redacted evidence only
 ├─ sandbox/                     ← Windows Sandbox (.wsb) configs and VM test scripts
 └─ .github/
@@ -322,16 +324,18 @@ Split into five sub-phases, each run through the full phase loop.
 
 ### 2A: Fix engine and approved actions (security-critical: 👤 OWNER approves PRs)
 
-- [ ] **Threat model** (`docs/threat-model.md`, STRIDE style) for the service, IPC, recipe library and updates. Review it with the owner before coding.
-- [ ] Add `Sherlog.Service` (Windows service, runs elevated) and `tests/Sherlog.Service.Tests`.
-- [ ] **IPC:** named pipe whose access list allows only the signed-in interactive user and SYSTEM. Every request is validated against the approved-actions list. The service accepts **recipe IDs from the installed, signed library only**, never recipe content from the client.
-- [ ] Implement the **approved actions** from Appendix C, each with `Describe`, `Apply`, `Verify` and `Undo`.
-- [ ] **Undo records** saved to SQLite **before** `Apply`: previous driver package and version, old setting values, disabled startup entries.
-- [ ] **Restore points:** attempt one before moderate and advanced fixes when System Protection is on. Never rely on it alone: Windows skips a new restore point if one was made in the last 24 hours.
-- [ ] **Sandbox test harness:** Windows Sandbox `.wsb` configs (and an optional Hyper-V script) in `sandbox/` that install a build, apply each action, verify it, undo it, and check the system is back to its earlier state.
-- **Gate 2A:** every action passes apply, verify and undo tests **inside the sandbox**; the threat model is reviewed by the owner; no action can run outside the allowlist (covered by tests).
+- [ ] **Threat model** (`docs/threat-model.md`, STRIDE style) for the service, IPC, recipe library and updates. Review it with the owner before coding. *Written 2026-12-23; tick this when the owner has reviewed it.*
+- [ ] Add `Sherlog.Fixes` and `Sherlog.Fixer`, with tests. *Changed by ADR 0018 (owner decision): a one-shot admin helper behind the Windows permission prompt replaces the always-on service and its named pipe.* Task plan: `docs/plans/phase-2a-fix-engine.md`.
+- [ ] **Requests:** the helper accepts a recipe ID and fix ID, or an undo record ID, and nothing else. It looks them up in a list compiled into it (ADR 0022), never in recipe content from the caller.
+- [ ] Implement the six **approved actions** for the first release (Appendix C, ADR 0020), each with `Describe`, `Apply`, `Verify` and `Undo`.
+- [ ] **Undo records** saved **before** `Apply`, as files only admins can change (ADR 0019).
+- [ ] **Restore points:** attempt one before a fix that has no exact undo, when System Protection is on (ADR 0019). Never rely on it alone: Windows skips a new restore point if one was made in the last 24 hours.
+- [ ] **Sandbox test harness:** Windows Sandbox `.wsb` configs in `sandbox/`, run as the Sandbox starts and again with the Windows prompt on (ADR 0023), that install a build, apply each action, verify it, undo it, and check the system is back to its earlier state.
+- **Gate 2A:** every action passes apply, verify and undo tests **inside the sandbox**; the threat model is reviewed by the owner; no action can run outside the allowlist (covered by tests); a change is never offered below Likely, apart from Windows' own file repair (ADR 0021).
 
 ### 2B: Recorder service and change timeline
+
+**Note from 2A:** decide where the recorder runs in an ADR. It should have no admin rights (ADR 0018).
 
 - [ ] Real-time subscriptions to the crash sources from Phase 1 (event-log watchers instead of polling).
 - [ ] **Change timeline** from snapshot differences and events: Windows Update history, driver installs and updates, installed apps (uninstall registry keys), startup entries (Run keys, Startup folder, logon scheduled tasks, auto-start services).
@@ -362,7 +366,7 @@ Split into five sub-phases, each run through the full phase loop.
 ### 2E: Packaging and release
 
 - [ ] **👤 OWNER: code signing.** Choose a signing route (for example Azure Trusted Signing, or a free open-source signing program such as SignPath Foundation) and set up the account. Record it in an ADR.
-- [ ] MSIX packaging and a signed release workflow (`.github/workflows/release.yml`). Release workflow changes need owner approval.
+- [ ] MSIX packaging (*note from 2A: the Store doesn't accept MSIX apps that need admin rights, so plan for a signed MSI or EXE installer; ADR 0018*) and a signed release workflow (`.github/workflows/release.yml`). Release workflow changes need owner approval.
 - [ ] Release: `gh release create v0.1.0 --generate-notes` with signed artifacts and release notes (`anthropic-skills:humanizer` pass).
 - [ ] winget manifest pull request to `microsoft/winget-pkgs`.
 - [ ] **👤 OWNER:** Microsoft Store submission (needs the owner's Partner Center account).
@@ -456,7 +460,7 @@ Read plan.md, docs/concept.md and docs/adr/ before starting any work.
 - Inject code into or hook games or other processes.
 - Commit crash dumps, real event logs, user names, machine names or user-profile paths.
 - Add a "run command" or "run script" fix action.
-- Merge PRs that touch src/Sherlog.Service/, the fix engine, IPC, the approved-actions list, signing or release workflows without the owner's approval.
+- Merge PRs that touch src/Sherlog.Fixes/, src/Sherlog.Fixer/, src/Sherlog.Service/, the fix engine, IPC, the approved-actions list, signing or release workflows without the owner's approval.
 
 ## Always
 - Ask before running anything that needs admin rights on this PC.
@@ -525,7 +529,7 @@ fixes:
 
 ## Appendix C: Approved actions v0
 
-The fix engine can only run actions on this list. Adding an action needs an ADR, a threat-model update and owner approval.
+The fix engine can only run actions on this list. Adding an action needs an ADR, a threat-model update and owner approval. Details of each: `docs/approved-actions.md` (ADR 0020).
 
 | Action | Default risk | Undo |
 |---|---|---|
@@ -533,8 +537,8 @@ The fix engine can only run actions on this list. Adding an action needs an ADR,
 | `open_settings_page`: open a Windows Settings page (`ms-settings:` links only) | Safe | Not needed |
 | `open_url`: open an https link on an allowlisted domain | Safe | Not needed |
 | `verify_game_files`: open the launcher's file check (for example `steam://validate/<appid>`) | Safe | Not needed |
-| `end_process`: end a stuck, non-system process the person names | Safe | Not reversible; ask first if unsaved work is possible |
+| `end_process`: end a stuck, non-system process the person names. **Postponed to Phase 3** | Moderate | Not reversible; always ask first |
 | `disable_startup_entry` | Moderate | Re-enable the entry |
-| `rollback_driver`: go back to the previous driver package | Moderate | Reinstall the newer package |
-| `set_allowlisted_setting`: change a setting on a reviewed allowlist only | Moderate | Restore the saved old value |
-| `run_system_check`: run `sfc` or `DISM` repair | Moderate | Not needed (Windows repair only) |
+| `rollback_driver`: **removed; recipes show steps instead** (owner decision) | – | Not reliable |
+| `set_allowlisted_setting`: change a setting on a reviewed allowlist only. **Postponed until a recipe needs it** | Moderate | Restore the saved old value |
+| `run_system_check`: run the `sfc` or `DISM` check, and repair only if it finds damage | Moderate | None; a restore point is tried first |

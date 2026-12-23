@@ -48,6 +48,11 @@ _Avoid_: Command, operation
 **Undo record**:
 The exact information needed to reverse a fix, saved before the fix is applied.
 
+**Fix helper**:
+The small program (`Sherlog.Fixer.exe`) that runs with admin rights after the person approves, does one fix or one undo,
+and closes (ADR 0018).
+_Avoid_: Service, daemon
+
 **Change timeline**:
 The ordered list of changes made to the PC (drivers, Windows updates, installed apps, startup entries, settings), lined up against crashes to find causes.
 
