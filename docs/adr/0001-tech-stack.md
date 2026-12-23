@@ -1,6 +1,6 @@
 # ADR 0001: Technology stack
 
-- **Status:** Accepted
+- **Status:** Accepted; the service and undo storage are changed by ADR 0018 and ADR 0019
 - **Date:** 2026-11-25
 
 ## Context

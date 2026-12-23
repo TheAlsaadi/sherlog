@@ -8,7 +8,7 @@ Read plan.md, docs/concept.md and docs/adr/ before starting any work.
 - Inject code into or hook games or other processes.
 - Commit crash dumps, real event logs, user names, machine names or user-profile paths.
 - Add a "run command" or "run script" fix action.
-- Merge PRs that touch src/Sherlog.Service/, the fix engine, IPC, the approved-actions list, signing or release workflows without the owner's approval.
+- Merge PRs that touch src/Sherlog.Fixes/, src/Sherlog.Fixer/, src/Sherlog.Service/, the fix engine, IPC, the approved-actions list, signing or release workflows without the owner's approval.
 - Add Claude as a co-author or contributor: no `Co-Authored-By: Claude` lines in commits and no "Generated with Claude Code" footer in PRs (owner decision, Phase 0).
 
 ## Always
