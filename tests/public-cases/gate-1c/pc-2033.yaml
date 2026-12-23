@@ -1,0 +1,16 @@
+format: 1
+id: pc-2033
+source_url: https://learn.microsoft.com/en-us/answers/a/10070502
+# This answer link belongs to Microsoft Q&A question 4781206.
+retrieved: 2026-12-23
+query: q405
+windows: Windows 7
+crashes:
+  - source: application-error
+    app_name: WINWORD.EXE
+    faulting_module: ntdll.dll
+    exception_code: "0xc0000374"
+truth:
+  true_cause: windows-heap-corruption
+  label_strength: owner-reported
+  evidence: "Office apps crashed; changing the default printer showed its old driver was the cause, and updating that driver fixed it."

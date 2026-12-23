@@ -1,0 +1,12 @@
+format: 1
+id: pc-2038
+source_url: https://learn.microsoft.com/en-in/answers/questions/5678306/random-shutdown-kernel-power-event-id-41-hardware
+retrieved: 2026-12-23
+query: q420
+windows: Windows 11
+crashes:
+  - source: kernel-power
+truth:
+  true_cause: none:processor-hyper-threading
+  label_strength: owner-reported
+  evidence: "Random shutdowns logged as Kernel-Power 41; they stopped with hyper-threading turned off in the BIOS."

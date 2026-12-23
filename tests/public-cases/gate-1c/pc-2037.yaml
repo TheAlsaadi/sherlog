@@ -1,0 +1,14 @@
+format: 1
+id: pc-2037
+source_url: https://techcommunity.microsoft.com/discussions/sql_server/ssms-20-1-constantly-crashing-suspecting-net-issue/4174091/replies/4238421
+retrieved: 2026-12-23
+query: q415
+crashes:
+  - source: application-error
+    app_name: Ssms.exe
+    faulting_module: clrjit.dll
+    exception_code: "0xc0000005"
+truth:
+  true_cause: none:degraded-processor
+  label_strength: owner-reported
+  evidence: "A database tool kept crashing in the .NET compiler; replacing the 13th-generation Intel processor resolved it."

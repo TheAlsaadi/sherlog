@@ -1,0 +1,15 @@
+format: 1
+id: pc-2036
+source_url: https://github.com/dotnet/winforms/issues/3738
+retrieved: 2026-12-23
+query: q415
+windows: Windows 10 2004
+crashes:
+  - source: application-error
+    app_name: app.exe
+    faulting_module: coreclr.dll
+    exception_code: "0xc0000409"
+truth:
+  true_cause: none:dotnet-runtime-bug
+  label_strength: owner-reported
+  evidence: "A developer's app crashed inside the .NET runtime; a patched runtime fixed it."

@@ -1,0 +1,13 @@
+format: 1
+id: pc-2034
+source_url: https://forums.passmark.com/memtest86/56056-memtest-results-not-consistent?p=57168
+retrieved: 2026-12-23
+query: q406
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+    count: 2
+truth:
+  true_cause: bsod-memory-management
+  label_strength: confirmed-by-fix
+  evidence: "Two memory-management blue screens; about six months without one after a faulty memory stick was repaired under warranty."

@@ -1,0 +1,15 @@
+format: 1
+id: pc-2045
+source_url: https://learn.microsoft.com/en-us/answers/a/7491007
+# This answer link belongs to Microsoft Q&A question 3749797.
+retrieved: 2026-12-23
+query: q435
+windows: Windows 11
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000003b"
+  - source: kernel-power
+truth:
+  true_cause: none:badly-seated-graphics-card
+  label_strength: owner-reported
+  evidence: "Blue screens and shutdowns; no trouble since the graphics card was taken out, cleaned and put back."
