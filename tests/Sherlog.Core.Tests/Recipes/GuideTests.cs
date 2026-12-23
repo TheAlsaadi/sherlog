@@ -53,6 +53,17 @@ public class GuideTests
             Assert.DoesNotMatch($"(?i){Off}[^.]*{Security}", step));
     }
 
+    // A file's name and folder don't prove it is safe: malware can copy both. Only its maker or the antivirus maker can say.
+    [Fact]
+    public void No_guide_tells_people_to_let_a_blocked_file_through()
+    {
+        const string Allow = @"\b(?<!don't )(allow\w*|exclu\w*|exception|whitelist\w*|restor\w*|trust\w*)\b";
+        const string Blocker = @"\b(antivirus|firewall|defender|quarantine|bitdefender|avast|avg|sophos)\b";
+
+        Assert.All(Library.Values.SelectMany(g => g.Steps), step =>
+            Assert.DoesNotMatch($"(?i)({Allow}[^.]*{Blocker}|{Blocker}[^.]*{Allow})", step));
+    }
+
     [Fact]
     public void Valid_guide_is_read()
     {
