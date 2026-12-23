@@ -1,0 +1,17 @@
+format: 1
+id: pc-2024
+source_url: https://forums.tomshardware.com/threads/bsod-kernal-data-inpage-error.3764410/page-2
+retrieved: 2026-12-23
+query: q357
+windows: Windows 10 Home
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000007a"
+    count: 3
+    days: 20
+  - source: bugcheck
+    bugcheck_code: "0x000000ef"
+truth:
+  true_cause: none:sata-controller-driver
+  label_strength: owner-reported
+  evidence: "Drive-read blue screens; switching the SATA controller to the standard Windows driver fixed them."

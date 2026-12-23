@@ -1,0 +1,14 @@
+format: 1
+id: pc-2002
+source_url: https://steamcommunity.com/app/3164500/discussions/1/599649070605161924
+retrieved: 2026-12-23
+query: q303
+crashes:
+  - source: application-error
+    app_name: Schedule I.exe
+    faulting_module: UnityPlayer.dll
+    exception_code: "0xc0000005"
+truth:
+  true_cause: none:outdated-bios
+  label_strength: owner-reported
+  evidence: "A Unity game kept crashing; ten days later the poster said a BIOS update fixed it."

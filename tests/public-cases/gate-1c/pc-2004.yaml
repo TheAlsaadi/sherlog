@@ -1,0 +1,14 @@
+format: 1
+id: pc-2004
+source_url: https://learn.microsoft.com/en-us/archive/msdn-technet-forums/d2aa8530-4a88-4570-9729-212dd3aeb0c4
+retrieved: 2026-12-23
+query: q316
+windows: Windows 10
+crashes:
+  - source: application-error
+    app_name: explorer.exe
+    faulting_module: ODBCCP32.CPL
+truth:
+  true_cause: none:leftover-control-panel-file
+  label_strength: owner-reported
+  evidence: "Explorer kept restarting after an upgrade from Windows 7; renaming a leftover control-panel file stopped it."

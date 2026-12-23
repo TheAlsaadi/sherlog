@@ -1,0 +1,30 @@
+format: 1
+id: pc-2011
+source_url: https://learn.microsoft.com/en-us/answers/a/5077676
+# This answer link belongs to Microsoft Q&A question 3208181.
+retrieved: 2026-12-23
+query: q327
+windows: Windows 10 Pro
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+  - source: bugcheck
+    bugcheck_code: "0x00000051"
+  - source: bugcheck
+    bugcheck_code: "0x0000000a"
+  - source: bugcheck
+    bugcheck_code: "0x000000be"
+  - source: bugcheck
+    bugcheck_code: "0x0000003b"
+  - source: bugcheck
+    bugcheck_code: "0x0000004a"
+  - source: bugcheck
+    bugcheck_code: "0x0000007e"
+  - source: bugcheck
+    bugcheck_code: "0x00000139"
+  - source: bugcheck
+    bugcheck_code: "0x00000050"
+truth:
+  true_cause: hardware-unstable-mixed-bluescreens
+  label_strength: owner-reported
+  evidence: "Blue screens with nine different stop codes on a new PC; a new memory stick stopped them."

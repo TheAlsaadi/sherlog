@@ -1,18 +1,17 @@
 # Gate 1: Prove it (draft)
 
-- **Status:** In progress. Seeded crashes and timing pass. The public set `gate-1b` was scored once: 2 of 2
-  confident answers correct, but Sherlog said Unclear for 52 of 54 problems. ADR 0012 requires at least 10
-  confident answers, so the accuracy line **does not pass yet**. ADR 0013 then added a rule for blue screens with many
-  different stop codes, designed from `gate-1b`'s misses, so both `gate-1` and `gate-1b` are now development sets.
-- **Waiting on:** a fresh frozen set (`gate-1c`) to score the accuracy line; and a second real PC's bundle for the
-  Unclear share.
+- **Status:** In progress. Seeded crashes and timing pass. The fresh public set `gate-1c` was scored on 2026-12-23:
+  **8 of 9 confident answers right (89%)**, above the 80% bar but one short of the 10 answers ADR 0012 asks for, so
+  the accuracy line **does not pass yet**.
+- **Waiting on:** an owner decision on how to close the one-answer gap (section 3d); and a second real PC's bundle, and
+  far fewer Unclear answers on real PCs, for the Unclear share.
 
 ## Gate checks
 
 | Gate 1 line (`plan.md` §7, as changed by ADR 0010) | Result | Status |
 |---|---|---|
 | 100% of seeded crashes read and matched | 4 of 4 | Passed |
-| ≥ 10 cases with a Confirmed or Likely answer, ≥ 80% of them correct, on ≥ 30 solved public cases (ADR 0012; counted per case since ADR 0014) | `gate-1b` (scored once, 30 cases): **2 answers, 2 correct (100%)**. Only 2 of 54 problems got a confident answer. Both `gate-1` and `gate-1b` are now development sets (ADR 0011, ADR 0013) | **Failing** (2 of the 10 answers needed); needs `gate-1c` |
+| ≥ 10 cases with a Confirmed or Likely answer, ≥ 80% of them correct, on ≥ 30 solved public cases (ADR 0012; counted per case since ADR 0014) | `gate-1c` (30 cases): **9 answers, 8 correct (89%)**. Earlier sets are development sets (ADR 0011, ADR 0013) | **Failing** by one answer (9 of the 10 needed) |
 | No more than 1 wrong Confirmed | 0 (public cases and field bundles) | Passing so far |
 | No more than 40% of crashes Unclear, on ≥ 2 real PCs | 100% (24 of 24) on 1 PC; counted over every crash (ADR 0009) | Pending |
 | `sherlog explain` under 5 s on a typical PC | Median 2.40 s (dev PC), 3.12 s (owner's laptop) | Passed |
@@ -250,6 +249,53 @@ It was designed from `gate-1b`'s pattern, so `gate-1b` is now a **development se
   way, with no thread from `gate-1` or `gate-1b`.
 - **Decided: count per case** (ADR 0014). Scored that way, with labels as written, the development sets read `gate-1`
   3 of 5 confident cases correct and `gate-1b` 2 of 9. Still development data, not a gate result.
+
+## 3d. Solved public cases (`gate-1c`): 30 cases, 8 of 9 confident answers correct
+
+Collected with 75 new searches written down before any was run, from 656 forum threads
+(`tests/public-cases/README.md`). Every label was committed (`20e40f8`) before `sherlog eval` was run on the set.
+
+| | Result | Gate needs |
+|---|---|---|
+| Cases | 30 | 30 |
+| Cases with a Confirmed or Likely answer | **9** | 10 |
+| Of those, correct | **8 (89%)** | 80% |
+| Wrong Confirmed | 0 | at most 1 |
+| By problem, for context | 34 of 40 correct; 36 of 76 Unclear | |
+
+**The first score was 9 of 10, which would have passed. It was wrong.** An independent audit of the ten deciding cases
+against their threads found a copying mistake in pc-2028: it listed three 0x124 blue screens, but the thread's own dump
+(`LKD_0x124`) shows Windows saved a live-kernel report while the PC froze, with no blue screen. Corrected to what
+Windows recorded, Sherlog has no confident answer there, and the label becomes `none:faulty-graphics-card`, because no
+recipe fits that report. This is the only change made after scoring.
+
+**Where the confident answers came from**
+
+| Answer | Right | Wrong |
+|---|---|---|
+| Mixed blue screens mean unstable hardware (ADR 0013) | pc-2011, 2014, 2015, 2016, 2017 | pc-2018 |
+| A Visual C++ or DirectX file is missing | pc-2020, 2021, 2022 | |
+
+- **The mixed blue-screen rule held up on data it wasn't designed from:** 5 of 6 PCs (memory twice, a motherboard, a
+  graphics card and a BIOS setting).
+- **The one wrong answer, pc-2018:** six different stop codes that ended when the Razer Synapse software was removed. A
+  faulty driver can produce mixed codes, as ADR 0013 says.
+
+**What the audit left open**
+
+- **pc-2016's label is debatable.** Two of its three stop codes came up during Driver Verifier testing and the repair
+  after it. The auditor would have labeled it `bsod-whea-uncorrectable-error`; both recipes fit. The label stays as
+  committed. With the auditor's label the result would read 7 of 9 (78%), below the bar.
+- **pc-2015** also had one app crash with no module recorded, which a case file can't hold.
+- **pc-2011's** poster had only about a day without a crash when they reported the fix.
+
+**The misses that stayed Unclear** (21 cases) were outdated BIOS versions (2), faulty graphics cards (3), graphics driver
+or app settings (3), and single causes such as dust, a dead drive, Fast Startup, RivaTuner and a storage driver, plus
+cases whose recipe names the cause but only as one of several. Sherlog named no wrong cause for any of them. The full
+list is the output of `sherlog eval tests/public-cases/gate-1c`.
+
+- **One small gap in the case format:** a Kernel-Power 41 crash with no stop code written down matches no recipe, although
+  a real record carries code 0 and would match `power-unexpected-shutdown` (Unclear). It doesn't change the score.
 
 ## 4. Field bundles: 1 received, 0 counting
 

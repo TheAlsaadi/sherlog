@@ -1,0 +1,13 @@
+format: 1
+id: pc-2030
+source_url: https://www.dell.com/community/Windows-General/Volume-Shadow-Service/td-p/2572694
+retrieved: 2026-12-23
+query: q373
+crashes:
+  - source: application-error
+    app_name: vssvc.exe
+    faulting_module: ntdll.dll
+truth:
+  true_cause: none:corrupted-system-file
+  label_strength: owner-reported
+  evidence: "The Windows backup service kept crashing; replacing one corrupted system file with a good copy fixed it."

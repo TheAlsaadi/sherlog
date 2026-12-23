@@ -1,0 +1,15 @@
+format: 1
+id: pc-2029
+source_url: https://steamcommunity.com/discussions/forum/1/598199244888725504/?l=russian
+retrieved: 2026-12-23
+query: q372
+windows: Windows 7
+crashes:
+  - source: application-error
+    app_name: game.exe
+    faulting_module: ntdll.dll
+    exception_code: "0xc0000005"
+truth:
+  true_cause: none:rivatuner
+  label_strength: owner-reported
+  evidence: "Two games kept crashing in a Windows file; turning off RivaTuner, used to watch temperatures, fixed both."

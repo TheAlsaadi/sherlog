@@ -1,0 +1,12 @@
+format: 1
+id: pc-2008
+source_url: https://community.intel.com/t5/Graphics/ERR-GFX-D3D-INIT-Iris-XE-graphics/m-p/1284131
+retrieved: 2026-12-23
+query: q324
+crashes:
+  - source: display-reset
+    faulting_module: igfx
+truth:
+  true_cause: none:intel-graphics-driver-version
+  label_strength: owner-reported
+  evidence: "Driver resets in one game; going back to the older graphics driver from the laptop maker solved it."

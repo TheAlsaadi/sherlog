@@ -1,0 +1,16 @@
+format: 1
+id: pc-2017
+source_url: https://forums.tomshardware.com/threads/help-needed-new-build-crashes-over-thousands-of-errors-in-occt-cpu-test.3690560/page-2
+retrieved: 2026-12-23
+query: q342
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+  - source: bugcheck
+    bugcheck_code: "0x00000050"
+  - source: bugcheck
+    bugcheck_code: "0x0000000a"
+truth:
+  true_cause: hardware-unstable-mixed-bluescreens
+  label_strength: confirmed-by-fix
+  evidence: "New build with several stop codes; turning off a processor power-state setting in the BIOS gave months without a blue screen."

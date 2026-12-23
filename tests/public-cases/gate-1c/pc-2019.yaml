@@ -1,0 +1,14 @@
+format: 1
+id: pc-2019
+source_url: https://learn.microsoft.com/en-nz/answers/questions/5636165/previous-shutdown-unexpected
+retrieved: 2026-12-23
+query: q348
+windows: Windows 11 Pro 25H2
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x00000133"
+  - source: kernel-power
+truth:
+  true_cause: none:fast-startup
+  label_strength: owner-reported
+  evidence: "Blue screen and unexpected shutdowns; they stopped with Fast Startup off and came back when it was turned on again."

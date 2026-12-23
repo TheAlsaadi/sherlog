@@ -1,0 +1,16 @@
+format: 1
+id: pc-2010
+source_url: https://learn.microsoft.com/en-us/answers/a/3401906
+# This answer link belongs to Microsoft Q&A question 2599872.
+retrieved: 2026-12-23
+query: q327
+windows: Windows 7
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+    count: 4
+    days: 60
+truth:
+  true_cause: bsod-memory-management
+  label_strength: confirmed-by-fix
+  evidence: "Four memory-management blue screens in two months; none in the two months after all the memory was replaced."

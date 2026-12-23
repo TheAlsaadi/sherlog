@@ -1,0 +1,16 @@
+format: 1
+id: pc-2009
+source_url: https://learn.microsoft.com/en-us/answers/a/3843880
+# This answer link belongs to Microsoft Q&A question 2682980.
+retrieved: 2026-12-23
+query: q324
+windows: Windows 8.1
+crashes:
+  - source: display-reset
+    faulting_module: igfx
+    count: 2
+    days: 1
+truth:
+  true_cause: none:browser-hardware-acceleration
+  label_strength: owner-reported
+  evidence: "Intel driver resets while browsing; turning off hardware acceleration in Chrome resolved it."

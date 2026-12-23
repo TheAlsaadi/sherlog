@@ -1,0 +1,14 @@
+format: 1
+id: pc-2013
+source_url: https://learn.microsoft.com/en-us/answers/a/5259073
+# This answer link belongs to Microsoft Q&A question 3256447.
+retrieved: 2026-12-23
+query: q339
+windows: Windows 10 1809
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+truth:
+  true_cause: bsod-memory-management
+  label_strength: owner-reported
+  evidence: "Memory-management blue screens; they stopped with the suspect memory taken out, later narrowed to two sticks or slots."

@@ -1,0 +1,23 @@
+format: 1
+id: pc-2018
+source_url: https://forums.tomshardware.com/threads/constant-blue-screen-of-death-tried-everything-so-far.3582090/page-2
+retrieved: 2026-12-23
+query: q343
+windows: Windows 10
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x00000050"
+  - source: bugcheck
+    bugcheck_code: "0x0000003b"
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+  - source: bugcheck
+    bugcheck_code: "0x0000001e"
+  - source: bugcheck
+    bugcheck_code: "0x00000074"
+  - source: bugcheck
+    bugcheck_code: "0x000000c4"
+truth:
+  true_cause: none:razer-synapse
+  label_strength: owner-reported
+  evidence: "Many different stop codes; removing the Razer Synapse software gave four days of heavy use without a blue screen."

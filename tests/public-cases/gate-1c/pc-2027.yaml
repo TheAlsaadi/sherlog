@@ -1,0 +1,16 @@
+format: 1
+id: pc-2027
+source_url: https://learn.microsoft.com/en-us/answers/a/6427440
+# This answer link belongs to Microsoft Q&A question 3843639.
+retrieved: 2026-12-23
+query: q368
+windows: Windows 10
+crashes:
+  - source: application-error
+    app_name: MyApp.exe
+    faulting_module: clr.dll
+    exception_code: "0xc0000005"
+truth:
+  true_cause: none:dotnet-concurrent-garbage-collection
+  label_strength: owner-reported
+  evidence: "A developer's .NET app crashed inside the runtime; turning off concurrent garbage collection resolved it."

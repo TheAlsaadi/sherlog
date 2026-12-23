@@ -1,0 +1,14 @@
+format: 1
+id: pc-2005
+source_url: https://www.dell.com/community/XPS-Desktops/XPS-8700-new-SSD-Windows-10-Pro-Display-driver-amdkmdap-stopped/m-p/7429923
+retrieved: 2026-12-23
+query: q318
+windows: Windows 10 Pro
+crashes:
+  - source: display-reset
+    faulting_module: amdkmdap
+    count: 2
+truth:
+  true_cause: none:dusty-graphics-card
+  label_strength: owner-reported
+  evidence: "Display driver resets; cleaning the dust-clogged graphics card fan ended them over about a week of watching."

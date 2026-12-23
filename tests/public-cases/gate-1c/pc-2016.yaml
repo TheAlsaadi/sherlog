@@ -1,0 +1,17 @@
+format: 1
+id: pc-2016
+source_url: https://learn.microsoft.com/en-us/answers/questions/4219513/(solved)-bsod-whea-uncorrectable-error
+retrieved: 2026-12-23
+query: q340
+windows: Windows 10
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x00000124"
+  - source: bugcheck
+    bugcheck_code: "0x000000c4"
+  - source: bugcheck
+    bugcheck_code: "0x00000133"
+truth:
+  true_cause: hardware-unstable-mixed-bluescreens
+  label_strength: confirmed-by-fix
+  evidence: "Hardware-error and other blue screens; several weeks without one after the graphics card was swapped."

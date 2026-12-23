@@ -1,0 +1,14 @@
+format: 1
+id: pc-2023
+source_url: https://learn.microsoft.com/en-us/answers/questions/2757448/livekernelevent-code-117
+retrieved: 2026-12-23
+query: q354
+windows: Windows 10
+crashes:
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x00000117"
+truth:
+  true_cause: none:aorus-graphics-engine
+  label_strength: owner-reported
+  evidence: "Graphics timeouts through several part swaps; uninstalling the card maker's tuning tool stopped them."

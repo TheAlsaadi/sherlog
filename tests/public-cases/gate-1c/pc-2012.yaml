@@ -1,0 +1,14 @@
+format: 1
+id: pc-2012
+source_url: https://learn.microsoft.com/en-us/answers/a/6128602
+# This answer link belongs to Microsoft Q&A question 4248047.
+retrieved: 2026-12-23
+query: q328
+windows: Windows 10
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x00000050"
+truth:
+  true_cause: none:faulty-hard-drive
+  label_strength: owner-reported
+  evidence: "Blue screen at every start, even after reinstalling Windows; it stopped once a different drive was used."
