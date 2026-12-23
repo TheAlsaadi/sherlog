@@ -2,6 +2,9 @@
 *                       @TheAlsaadi
 
 # Security-critical areas, listed explicitly so they stay owned as maintainers are added.
+/src/Sherlog.Fixes/     @TheAlsaadi
+/src/Sherlog.Fixer/     @TheAlsaadi
 /src/Sherlog.Service/   @TheAlsaadi
+/sandbox/               @TheAlsaadi
 /library/               @TheAlsaadi
 /.github/workflows/     @TheAlsaadi
