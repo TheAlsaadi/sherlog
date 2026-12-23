@@ -1,0 +1,15 @@
+format: 1
+id: pc-2007
+source_url: https://www.dell.com/community/Laptops-General/Dell-XPS-15-quot-Display-driver-igfx-stopped-responding-and-has/m-p/4694204
+retrieved: 2026-12-23
+query: q324
+windows: Windows 10
+crashes:
+  - source: display-reset
+    faulting_module: igfx
+    count: 3
+    days: 1
+truth:
+  true_cause: none:damaged-graphics-driver-install
+  label_strength: confirmed-by-fix
+  evidence: "Intel driver resets; fully removing the graphics drivers and installing current ones fixed it, still fine two months later."

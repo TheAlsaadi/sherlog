@@ -13,7 +13,7 @@ dotnet run --project src/Sherlog.Cli -- eval tests/public-cases/gate-1
 |---|---|---|
 | `gate-1/` | **Development set** since 2026-11-27: scored at 56%, then recipes were changed from its misses (ADR 0011) | For checking recipe changes only. Gate 1's accuracy line needs a fresh set |
 | `gate-1b/` | **Development set** since 2026-11-27: frozen and scored once (2 of 2 confident answers correct, short of the 10 needed), then the mixed blue-screen rule (ADR 0013) was designed from its pattern. 29 independent cases: pc-1004 is the same thread as `gate-1`'s pc-0001 | For checking recipe changes only. Not edited except to fix a copying mistake; any fix is listed in the gate file |
-| `gate-1c/` | Not collected yet | Gate 1's accuracy line. Needs at least 30 fresh cases, none from a thread used in `gate-1` or `gate-1b` |
+| `gate-1c/` | Frozen when merged; 30 cases, collected 2026-12-23 | Gate 1's accuracy line. No thread was used in `gate-1` or `gate-1b`. Don't tune recipes to its misses; if you do, it becomes a development set |
 
 ## Labeling convention (from `gate-1c` on)
 
@@ -442,3 +442,20 @@ Rules, as above and as ADR 0010 says:
 | q373 | `site:dell.com/community "Event 1000" OR "faulting module" fixed` | App crashes, Dell |
 | q374 | `site:superuser.com "Faulting module name" crash answer accepted` | App crashes, Super User |
 | q375 | `forums.tomshardware.com [SOLVED] "Application Hang" OR "not responding" fixed` | Hangs, Tom's Hardware |
+
+**How it was collected.** All 75 searches ran on 2026-11-27 and gave 1,232 links. 656 were forum threads that weren't
+already used and weren't on a site known to refuse automated reading. The reading stopped that day at a usage limit and
+was finished on 2026-12-23. Every one of the 656 was opened or tried; 17 refused to load.
+
+1. A first reader sorted each thread, leaning towards "maybe". 64 went on to a second check.
+2. A second, stricter reader re-read those 64 in full and kept 37.
+3. A last review dropped 7 of the 37, leaving 30.
+
+Borderline rules, fixed before any case was scored:
+
+- One change gets the credit. Other things tried earlier that failed are fine; two changes made together are not.
+- The poster states it as fixed, or reports at least one full day without a crash. Short tests don't count.
+- A new user profile, a Windows reinstall, a system-file check alone, or avoiding the app is not a cause.
+- The crash must not come back later in the thread.
+- For blue screens, every stop code the poster's PC recorded before the fix is listed, including ones raised while
+  Windows' Driver Verifier was on.

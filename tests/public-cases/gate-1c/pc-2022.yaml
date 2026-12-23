@@ -1,0 +1,15 @@
+format: 1
+id: pc-2022
+source_url: https://learn.microsoft.com/en-us/answers/a/3176366
+# This answer link belongs to Microsoft Q&A question 2536765.
+retrieved: 2026-12-23
+query: q351
+windows: Windows 7 Pro
+crashes:
+  - source: app-popup
+    app_name: World of Tanks
+    faulting_module: d3dx9_43.dll
+truth:
+  true_cause: runtime-directx-legacy-missing
+  label_strength: owner-reported
+  evidence: "The game could not start without d3dx9_43.dll; the full June 2010 DirectX package fixed it."

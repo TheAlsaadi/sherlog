@@ -1,0 +1,49 @@
+format: 1
+id: pc-2014
+source_url: https://learn.microsoft.com/en-us/answers/a/5982854
+# This answer link belongs to Microsoft Q&A question 4208881.
+retrieved: 2026-12-23
+query: q340
+windows: Windows 10 20H2
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x00000139"
+    count: 4
+    days: 19
+  - source: bugcheck
+    bugcheck_code: "0x00000001"
+    count: 2
+    days: 19
+  - source: bugcheck
+    bugcheck_code: "0x1000007e"
+  - source: bugcheck
+    bugcheck_code: "0x0000000a"
+    count: 5
+    days: 19
+  - source: bugcheck
+    bugcheck_code: "0x0000003b"
+    count: 2
+    days: 19
+  - source: bugcheck
+    bugcheck_code: "0x0000004a"
+  - source: bugcheck
+    bugcheck_code: "0x000000d1"
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+  - source: bugcheck
+    bugcheck_code: "0x00000133"
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x000001cc"
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x000001a1"
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x00000144"
+    count: 3
+    days: 19
+truth:
+  true_cause: hardware-unstable-mixed-bluescreens
+  label_strength: owner-reported
+  evidence: "Nine different stop codes in 19 days; replacing the motherboard ended all of them."

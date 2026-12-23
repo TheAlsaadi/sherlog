@@ -1,0 +1,14 @@
+format: 1
+id: pc-2020
+source_url: https://steamcommunity.com/discussions/forum/1/1291817837638965423
+retrieved: 2026-12-23
+query: q350
+windows: Windows 8
+crashes:
+  - source: app-popup
+    app_name: Lightworks
+    faulting_module: MSVCR120.dll
+truth:
+  true_cause: runtime-vcredist-legacy-missing
+  label_strength: owner-reported
+  evidence: "The app could not start without MSVCR120.dll; installing the Visual C++ 2013 package fixed it."

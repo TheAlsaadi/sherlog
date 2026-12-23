@@ -1,0 +1,19 @@
+format: 1
+id: pc-2028
+source_url: https://learn.microsoft.com/en-us/answers/questions/4054300/whea-uncorrectable-error-(124)
+retrieved: 2026-12-23
+query: q371
+windows: Windows 11
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x00000124"
+    count: 3
+  - source: display-reset
+    faulting_module: amduw23g
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x00000141"
+truth:
+  true_cause: bsod-whea-uncorrectable-error
+  label_strength: owner-reported
+  evidence: "Hardware-error blue screens since a used graphics card went in; none after going back to the old card."

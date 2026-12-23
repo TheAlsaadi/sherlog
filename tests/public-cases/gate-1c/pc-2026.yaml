@@ -1,0 +1,12 @@
+format: 1
+id: pc-2026
+source_url: https://forums.tomshardware.com/threads/kernel-power-41-after-installing-new-ryzen-9-3900x-b550-board.3640195/page-2
+retrieved: 2026-12-23
+query: q362
+windows: Windows 10 Pro 2004
+crashes:
+  - source: kernel-power
+truth:
+  true_cause: none:bios-voltage-settings
+  label_strength: confirmed-by-fix
+  evidence: "Sudden restarts with no blue screen; lowering the board's too-high voltages in the BIOS ended them for months."

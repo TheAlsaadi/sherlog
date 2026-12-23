@@ -1,0 +1,26 @@
+format: 1
+id: pc-2015
+source_url: https://learn.microsoft.com/en-us/answers/a/5882375
+# This answer link belongs to Microsoft Q&A question 4219899.
+retrieved: 2026-12-23
+query: q340
+windows: Windows 10 Pro 20H2
+crashes:
+  - source: bugcheck
+    bugcheck_code: "0x0000001a"
+  - source: bugcheck
+    bugcheck_code: "0x0000003b"
+  - source: bugcheck
+    bugcheck_code: "0x00000050"
+  - source: bugcheck
+    bugcheck_code: "0x00000133"
+  - source: bugcheck
+    bugcheck_code: "0x0000007f"
+  - source: bugcheck
+    bugcheck_code: "0x00000139"
+  - source: bugcheck
+    bugcheck_code: "0x0000000a"
+truth:
+  true_cause: hardware-unstable-mixed-bluescreens
+  label_strength: owner-reported
+  evidence: "Seven different stop codes; removing one bad memory stick stopped them."

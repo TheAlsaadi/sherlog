@@ -1,0 +1,14 @@
+format: 1
+id: pc-2001
+source_url: https://forums.tomshardware.com/threads/all-games-crashing.3483269/?view=votes
+retrieved: 2026-12-23
+query: q301
+crashes:
+  - source: application-error
+    app_name: MadMax.exe
+    faulting_module: nvwgf2umx.dll
+    exception_code: "0xc0000409"
+truth:
+  true_cause: gpu-nvidia-driver-dll-crash
+  label_strength: owner-reported
+  evidence: "Several games crashed; lowering the RAM from its 3200 MHz profile to 3000 MHz fixed it (an unstable memory overclock)."

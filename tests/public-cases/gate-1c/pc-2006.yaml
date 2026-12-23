@@ -1,0 +1,27 @@
+format: 1
+id: pc-2006
+source_url: https://forums.tomshardware.com/threads/pc-screen-randomly-goes-black-rx-6700-xt-not-in-games.3762734/page-2
+retrieved: 2026-12-23
+query: q322
+windows: Windows 10
+crashes:
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x00000117"
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x00000141"
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x000001a1"
+  - source: wer
+    event_name: LiveKernelEvent
+    bugcheck_code: "0x00000193"
+  - source: display-reset
+    faulting_module: amdwddmg
+  - source: application-hang
+    app_name: explorer.exe
+truth:
+  true_cause: none:faulty-graphics-card
+  label_strength: confirmed-by-fix
+  evidence: "Random black screens; the card was found faulty under warranty and a different card ran 4 months without trouble."
