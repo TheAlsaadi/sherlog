@@ -28,8 +28,8 @@ fixes:
       change_timeline: { kind: driver_update, device_class: Display, within_days: 14 }
     explain: "Your graphics driver was updated recently. Going back to the previous version often stops these crashes."
     actions:
-      - action: rollback_driver
-        params: { device_class: Display }
+      - action: show_guidance
+        params: { guide: roll-back-graphics-driver }
     verify:
       no_recurrence_days: 7
   - id: guide-clean-driver-install

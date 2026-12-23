@@ -1,6 +1,6 @@
 # Threat model: fixes, undo and updates
 
-- **Status:** Waiting for the owner's review. No fix code is written before that.
+- **Status:** Approved by the owner (2026-12-23)
 - **Date:** 2026-12-23
 - **Covers:** Phase 2A. Update it before adding an action, a service, an online library or agent access.
 

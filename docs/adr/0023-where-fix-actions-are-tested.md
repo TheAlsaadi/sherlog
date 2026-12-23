@@ -1,6 +1,6 @@
 # ADR 0023: Fix actions are tested in Windows Sandbox twice, and on hosted runners
 
-- **Status:** Proposed
+- **Status:** Accepted (approved by the owner with PR #65, 2026-12-23)
 - **Date:** 2026-12-23
 - **Builds on:** ADR 0007 (seeded crashes)
 

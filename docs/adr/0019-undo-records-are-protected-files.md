@@ -1,6 +1,6 @@
 # ADR 0019: Undo records are small protected files, checked before use
 
-- **Status:** Proposed
+- **Status:** Accepted (approved by the owner with PR #65, 2026-12-23)
 - **Date:** 2026-12-23
 - **Changes:** ADR 0001 and plan.md Phase 2A (undo records in SQLite)
 

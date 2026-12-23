@@ -11,4 +11,8 @@
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Sherlog.Fixes\Sherlog.Fixes.csproj" />
+  </ItemGroup>
+
 </Project>

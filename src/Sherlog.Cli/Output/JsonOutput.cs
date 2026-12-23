@@ -30,7 +30,7 @@ internal static class JsonOutput
         details = d.Details,
         recipe = d.Recipe?.Id,
         whatWeKnow = d.WhatWeKnow,
-        fixes = d.Fixes.Select(f => new { id = f.Id, risk = f.Risk, explain = f.Explain, actions = f.Actions }).ToArray(),
+        fixes = d.Fixes.Select(f => new { id = f.Id, risk = f.Risk, explain = f.Explain, actions = f.Actions.Select(a => a.Name) }).ToArray(),
         count = d.Group.Crashes.Count,
         latest = d.Group.Latest.Time,
         crashes = d.Group.Crashes.Select(c => c.Id).ToArray(),

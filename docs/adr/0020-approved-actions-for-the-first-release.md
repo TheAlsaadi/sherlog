@@ -1,6 +1,6 @@
 # ADR 0020: Approved actions for the first release
 
-- **Status:** Proposed. The `rollback_driver` part is accepted (owner decision, 2026-12-23).
+- **Status:** Accepted (approved by the owner with PR #65, 2026-12-23)
 - **Date:** 2026-12-23
 - **Changes:** plan.md Appendix C
 

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Json.Schema;
 using Sherlog.Core.Diagnosis;
+using Sherlog.Fixes.Actions;
 using YamlDotNet.Core;
 
 namespace Sherlog.Core.Recipes;
@@ -115,10 +116,42 @@ public static class RecipeLoader
         Summary: d.Diagnosis.Summary,
         Details: d.Diagnosis.Details,
         Priority: d.Priority ?? 100,
-        Fixes: (d.Fixes ?? []).Select(f => new FixSuggestion(f.Id, f.Risk, f.Explain, f.Actions.Select(a => a.Action).ToList())).ToList(),
+        Fixes: (d.Fixes ?? []).Select(f => ToFix(f, d.Confidence.Default)).ToList(),
         Examples: d.Examples.Select(ToCondition).ToList(),
         FilePath: file,
         Pattern: d.Pattern is { DistinctStopCodes: var p } ? new StopCodePattern(p.Count, p.Days) : null);
+
+    // The schema checks a fix's shape. What it may do is checked here, in one place, for CI and the engine alike.
+    private static FixSuggestion ToFix(FixDto f, string confidence)
+    {
+        try
+        {
+            var actions = f.Actions.Select(a => ActionParser.Parse(a.Action, a.Params ?? [])).ToList();
+            foreach (var action in actions)
+            {
+                if (confidence != "likely" && !ActionPolicy.AllowedWhenUnclear(action))
+                {
+                    throw new FormatException($"{action.Name} changes the PC, so the recipe must be at least Likely (ADR 0021).");
+                }
+
+                if (f.Risk == "safe" && ActionPolicy.MinimumRisk(action) != "safe")
+                {
+                    throw new FormatException($"{action.Name} needs risk '{ActionPolicy.MinimumRisk(action)}' or higher.");
+                }
+
+                if (actions.Count > 1 && ActionPolicy.MayNeedAdmin(action))
+                {
+                    throw new FormatException($"{action.Name} must be on its own in a fix.");
+                }
+            }
+
+            return new FixSuggestion(f.Id, f.Risk, f.Explain, actions);
+        }
+        catch (FormatException ex)
+        {
+            throw new FormatException($"Fix '{f.Id}': {ex.Message}", ex);
+        }
+    }
 
     private static MatchCondition ToCondition(ConditionDto c) => new(
         c.Source, c.Provider, c.EventId, c.AppName, c.FaultingModule, c.ExceptionCode, c.BugCheckCode, c.EventName, c.MessageContains);
@@ -147,5 +180,5 @@ public static class RecipeLoader
 
     private sealed record FixDto(string Id, string Risk, string Explain, List<ActionDto> Actions);
 
-    private sealed record ActionDto(string Action);
+    private sealed record ActionDto(string Action, Dictionary<string, string>? Params);
 }
