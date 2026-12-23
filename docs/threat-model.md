@@ -164,7 +164,8 @@ Letters after each title are STRIDE: **S**poofing, **T**ampering, **R**epudiatio
 - **What could happen:** ordinary users can create folders in `C:\ProgramData` (checked on Windows 11). Malware makes
   `ProgramData\Sherlog` first and stays its owner, or points it somewhere else.
 - **Mitigation:** the helper creates the folder with its own access list. If it exists, the helper checks the owner, the
-  access list and that it isn't a link. If anything is wrong it stops, without repairing or deleting it.
+  access list and that it isn't a link. If anything is wrong it stops, without repairing or deleting it. The access list
+  also keeps a file's owner from unlocking it, because a Windows policy can make the person the owner of new files.
 - **Test:** plant a folder, a folder with open access, and a [link](https://learn.microsoft.com/en-us/windows/win32/fileio/reparse-points); each is refused.
 - **Risk left:** malware can block fixes this way until an admin removes the folder. It gains nothing else.
 
@@ -194,7 +195,9 @@ Letters after each title are STRIDE: **S**poofing, **T**ampering, **R**epudiatio
 - **What could happen:** two helpers save and change the same thing out of order.
 - **Mitigation:** one at a time, using a locked file inside the protected folder. A second helper says so and closes.
 - **Test:** start two together.
-- **Risk left:** none that matters.
+- **Risk left:** every user can read the folder, so malware can hold the lock file or a record open and block fixes. It
+  gains nothing else: if a change can't be recorded, it is put back. A Windows repair can't be, so Sherlog reports what
+  its check found and says the record couldn't be updated.
 
 #### T17. Nobody can tell what was changed (R)
 - **What could happen:** a change isn't in History, or a program deletes its trace.

@@ -4,6 +4,11 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- needed by the generated code for Windows calls -->
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sherlog.Fixes.Tests" />
+  </ItemGroup>
 
 </Project>

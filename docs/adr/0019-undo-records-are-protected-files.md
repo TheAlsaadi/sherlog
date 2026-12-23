@@ -20,7 +20,8 @@ in SQLite, which would put a large native library inside the admin helper.
   holds a path or a command for the helper to follow.
 - **Checked like a new request.** Undo refuses unknown fields, unknown fixes and values the action wouldn't have written,
   and stops if the PC is no longer in the state Sherlog left.
-- **The folder is checked every time:** right owner, right access list, not a link. If not, the helper stops.
+- **The folder is checked every time:** right owner, right access list, not a link. The list also has a read-only rule for
+  "owner rights", because Windows otherwise lets a file's owner change who may edit it. If not, the helper stops.
 - **Restore points** are tried only when a fix has no exact undo. In the first release that is the Windows file repair.
 
 ## Consequences
