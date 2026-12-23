@@ -461,3 +461,51 @@ Borderline rules, fixed before any case was scored:
   Windows' Driver Verifier was on.
 - A dump whose bucket starts with `LKD_` is a live-kernel report (`wer`), not a blue screen, even though its analysis
   prints a bug-check code. pc-2028 was corrected for this after scoring (`docs/gates/phase-1.md`, 3d).
+
+### Fifteen more cases for `gate-1c` (ADR 0015)
+
+Written on 2026-12-23 **before any of them was run**. Same rules, taken in order, up to 3 per search. The first fifteen
+threads that qualify become `pc-2031` to `pc-2045`. No search is added if the list yields fewer.
+
+| Id | Search | Covers |
+|---|---|---|
+| q401 | `"Faulting module name: nvoglv64.dll" crash "fixed it"` | App crash in the NVIDIA OpenGL driver |
+| q402 | `"Faulting module name: atidxx64.dll" game crash solved driver` | App crash in the AMD user-mode driver |
+| q403 | `"BugCheck 0x0000001E" KMODE_EXCEPTION_NOT_HANDLED "solved"` | Driver blue screens |
+| q404 | `"display driver" "stopped responding" replaced cable OR PSU "no more"` | Graphics driver resets |
+| q405 | `"Exception code: 0xc0000374" "Faulting module name" fixed` | Heap-corruption crashes |
+| q406 | `"different stop codes" memtest errors "replaced the RAM" solved` | Mixed blue screens |
+| q407 | `"Kernel-Power 41" random restarts "new PSU" OR "new power supply" fixed` | Unexpected shutdowns |
+| q408 | `"Exception code: 0xc000001d" crash "fixed"` | Illegal-instruction crashes |
+| q409 | `"LiveKernelEvent" 193 OR 1a1 "fixed" graphics` | Live-kernel reports |
+| q410 | `"mfc140u.dll" OR "msvcp140_1.dll" "was not found" fixed installing` | Missing C++ runtime |
+| q411 | `"Faulting application name" "Faulting module name" antivirus OR overlay disabled "stopped crashing"` | App crashes caused by other software |
+| q412 | `PFN_LIST_CORRUPT "0x0000004e" solved` | Memory blue screens |
+| q413 | `"BAD_POOL_CALLER" OR "BAD_POOL_HEADER" solved driver uninstalled` | Driver blue screens |
+| q414 | `"Hanging application" OR "AppHangB1" fixed "turned off" OR "uninstalled"` | App hangs |
+| q415 | `"Faulting module name: clr.dll" OR "coreclr.dll" crash fixed` | .NET runtime crashes |
+| q416 | `forums.tomshardware.com [SOLVED] "faulting application" game "fixed"` | Game crashes, Tom's Hardware |
+| q417 | `"VIDEO_TDR_TIMEOUT_DETECTED" OR "0x00000117" fixed undervolt OR driver` | Graphics timeouts |
+| q418 | `"0x00000124" WHEA "new CPU" OR "replaced the CPU" fixed` | Hardware-error blue screens |
+| q419 | `forums.tomshardware.com [SOLVED] multiple BSOD "bad stick" OR "faulty RAM"` | Mixed blue screens, Tom's Hardware |
+| q420 | `"Event ID 41" "Kernel-Power" gaming shutdown overheating "fixed"` | Unexpected shutdowns |
+| q421 | `"xinput1_4.dll" OR "d3dcompiler_47.dll" OR "d3dx11_43.dll" missing solved` | Missing DirectX files |
+| q422 | `"Faulting module name: igd10" OR "igxelpicd64.dll" crash fixed` | App crash in the Intel graphics driver |
+| q423 | `NTFS_FILE_SYSTEM OR "0x00000024" SSD replaced solved` | Disk-related blue screens |
+| q424 | `"Faulting module path" Steam game "after disabling" crash gone` | Game crashes |
+| q425 | `"nvlddmkm" "Event ID 153" OR "Event ID 14" fixed` | NVIDIA driver errors and resets |
+| q426 | `"DRIVER_IRQL_NOT_LESS_OR_EQUAL" network OR wifi driver "fixed the"` | Driver blue screens |
+| q427 | `"BSOD" "different error codes" XMP disabled "no crashes since"` | Mixed blue screens |
+| q428 | `explorer.exe crash "Faulting module name" shell extension uninstalled fixed` | Explorer crashes |
+| q429 | `"0x00000133" DPC_WATCHDOG_VIOLATION "fixed by" driver OR firmware` | Watchdog blue screens |
+| q430 | `"LiveKernelEvent" 141 "new graphics card" OR "RMA" fixed` | Live-kernel graphics reports |
+| q431 | `site:learn.microsoft.com/en-us/answers "Faulting module name" "problem solved" uninstalled` | App crashes, Microsoft Q&A |
+| q432 | `"msvcr110.dll" OR "msvcr100.dll" missing "solved" OR "fixed"` | Missing older C++ runtime |
+| q433 | `"amdkmdag" "stopped responding" "solved" OR "fixed" Radeon` | AMD driver resets |
+| q434 | `"CRITICAL_PROCESS_DIED" SSD OR firmware "fixed" OR "solved"` | Critical-process blue screens |
+| q435 | `"SYSTEM_SERVICE_EXCEPTION" "uninstalled" "no more BSOD"` | Blue screens in system services |
+| q436 | `"PC shuts down" "Kernel-Power" BIOS update "solved"` | Unexpected shutdowns |
+| q437 | `"random blue screens" motherboard OR CPU replaced "problem gone"` | Mixed blue screens |
+| q438 | `site:steamcommunity.com "Faulting module name" "fixed it"` | Game crashes, Steam |
+| q439 | `"not responding" "Event ID 1002" "problem solved" OR "fixed the problem"` | App hangs |
+| q440 | `"Faulting module name: nvwgf2umx.dll" "turned out"` | App crash in the NVIDIA user-mode driver |
