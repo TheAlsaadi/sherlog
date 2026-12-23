@@ -194,7 +194,8 @@ Letters after each title are STRIDE: **S**poofing, **T**ampering, **R**epudiatio
 - **What could happen:** two helpers save and change the same thing out of order.
 - **Mitigation:** one at a time, using a locked file inside the protected folder. A second helper says so and closes.
 - **Test:** start two together.
-- **Risk left:** none that matters.
+- **Risk left:** every user can read the folder, so malware can hold the lock file or a record open and block fixes. It
+  gains nothing else: if a change can't be recorded, it is put back.
 
 #### T17. Nobody can tell what was changed (R)
 - **What could happen:** a change isn't in History, or a program deletes its trace.

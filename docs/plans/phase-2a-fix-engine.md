@@ -150,10 +150,10 @@ public sealed class PersonalFolder : IFolderGuard { }                // the pers
 ```
 `ProtectedFolder` creates the folder with a protected access list: SYSTEM and Administrators full control, Users read. For an existing folder it requires an owner of SYSTEM or Administrators, no write access for anyone else, and no reparse point on `Sherlog` or `Sherlog\undo`. It never repairs. JSON uses source generation and `UnmappedMemberHandling.Disallow`.
 
-- [ ] **Step 1:** Store tests in a temp folder with a fake guard: `Record_round_trips_unicode_and_quoted_names` (names `لعبة "تجربة"` and `Ünïcode & Co`); `Unknown_field_is_rejected`; `Unknown_format_is_rejected`; `File_name_must_match_record_id`; `Record_over_64_KB_is_rejected`; `Save_leaves_old_record_when_interrupted_before_rename`; `One_bad_file_does_not_hide_the_others`; `Record_holds_no_command_line`.
-- [ ] **Step 2:** Guard tests that need no admin rights: `Refuses_folder_owned_by_a_normal_user`; `Refuses_a_junction`; `Expected_access_list_matches` (compares the built security descriptor's SDDL).
-- [ ] **Step 3:** Run → FAIL. Implement. Run → PASS.
-- [ ] **Step 4:** Commit `feat(fixes): protected undo records`.
+- [x] **Step 1:** Store tests in a temp folder with a fake guard: `Record_round_trips_unicode_and_quoted_names` (names `لعبة "تجربة"` and `Ünïcode & Co`); `Unknown_field_is_rejected`; `Unknown_format_is_rejected`; `File_name_must_match_record_id`; `Record_over_64_KB_is_rejected`; `Save_leaves_old_record_when_interrupted_before_rename`; `One_bad_file_does_not_hide_the_others`; `Record_holds_no_command_line`.
+- [x] **Step 2:** Guard tests that need no admin rights: `Refuses_folder_owned_by_a_normal_user`; `Refuses_a_junction`; `Expected_access_list_matches` (compares the built security descriptor's SDDL).
+- [x] **Step 3:** Run → FAIL. Implement. Run → PASS.
+- [x] **Step 4:** Commit `feat(fixes): protected undo records`.
 
 ### Task 5: The engine
 
@@ -169,6 +169,8 @@ public interface IActionHandler {
   bool Verify(Change applied);
   bool CanUndo(Change applied);
   bool IsAsLeft(Change applied);                 // is the PC still as Sherlog left it?
+  bool IsAsBefore(Change applied);               // is the PC as it was before the change?
+  Description DescribeUndo(Change applied);      // what undo would change, for the person to approve
   void Undo(Change applied);
 }
 public sealed record Description(string? NothingToDo, Change? Planned, string Text, bool CanBeUndone, string Duration);
@@ -180,9 +182,15 @@ public sealed class FixEngine(IReadOnlyList<IActionHandler> handlers, UndoStore 
 ```
 Order: lock, Describe, confirm, Describe again (stop if the plan differs), save `Started`, Apply, save `Applied`, Verify, save `Verified`. If Apply or Verify fails, undo when possible and save the result. `FixLock` opens `lock` in the store folder with `FileShare.None`.
 
-- [ ] **Step 1:** Tests: `Record_is_saved_before_apply`; `Declined_changes_nothing_and_saves_nothing`; `State_changed_after_confirm_stops`; `Verify_failure_is_undone_and_recorded`; `Save_failure_means_apply_never_runs`; `Crash_after_each_step_leaves_an_undoable_record` (a theory that throws after every step); `Undo_stops_when_state_is_not_as_left`; `Undo_twice_is_refused`; `Undo_is_refused_for_a_repair`; `Action_without_a_handler_is_refused`; `Second_run_reports_busy`.
-- [ ] **Step 2:** Run → FAIL. Implement. Run → PASS.
-- [ ] **Step 3:** Commit `feat(fixes): engine with undo saved before every change`.
+**Changed while building (two additions):**
+- `Undo` asks through `confirm` too, using `DescribeUndo`. The first version had no question, so `undo <record-id>` would have skipped the helper's window (T1).
+- `IsAsBefore` tells "the fix was cut off before it changed anything" apart from "someone changed it later" (T13, T14). Without it, such a record could never be closed. It also proves an undo worked, instead of trusting that no error means success.
+
+`Undone` also covers a fix that went wrong and was put back. `Failed` means the earlier state is not back.
+
+- [x] **Step 1:** Tests: `Record_is_saved_before_apply`; `Declined_changes_nothing_and_saves_nothing`; `State_changed_after_confirm_stops`; `Verify_failure_is_undone_and_recorded`; `Save_failure_means_apply_never_runs`; `Crash_after_each_step_leaves_an_undoable_record` (a theory that throws after every step); `Undo_stops_when_state_is_not_as_left`; `Undo_twice_is_refused`; `Undo_is_refused_for_a_repair`; `Action_without_a_handler_is_refused`; `Second_run_reports_busy`.
+- [x] **Step 2:** Run → FAIL. Implement. Run → PASS.
+- [x] **Step 3:** Commit `feat(fixes): engine with undo saved before every change`.
 
 ---
 
@@ -225,6 +233,8 @@ public sealed class RestorePoints(ISystemRestore api) { public RestorePointResul
 public sealed class SystemCheckHandler(IImageHealth dism, IImageHealth sfc, RestorePoints restore) : IActionHandler { }
 ```
 `DismImageHealth` calls `DismCheckImageHealth` and `DismRestoreImageHealth` in `dismapi.dll`. `SfcRunner` starts `GetSystemDirectory()\sfc.exe` with exactly `/verifyonly` or `/scannow`, no shell, and an environment built from scratch.
+
+The engine calls `Describe` twice, before and after the question. The handler has to reuse the first check's result, or the person waits three minutes twice.
 
 - [ ] **Step 1: Find out how `sfc` reports its result.** In the Sandbox and on a hosted runner, record `sfc`'s exit code for a healthy PC (one Sandbox run gave 0 after 187 seconds), and look for a safe way to make one damaged file. For DISM, a fresh Sandbox already reports "repairable": try the repair there with networking on. Microsoft's page doesn't document exit codes. Write the finding in `docs/approved-actions.md`. If there is no reliable signal, `SfcRunner` returns `Unknown`, Sherlog says "Windows finished its check, but Sherlog can't read the result", and doesn't offer the repair from `sfc` alone.
 - [ ] **Step 2:** Tests: `Healthy_offers_no_repair`; `Damaged_asks_before_repairing`; `Unknown_offers_no_repair`; `Repair_is_checked_again`; `Repair_cannot_be_undone`; `Sfc_result_never_depends_on_output_text`; `Sfc_ignores_a_fake_program_on_path`; `Only_two_argument_lists_exist`; `Same_restore_number_means_earlier_today`; `Protection_off_means_none`; `Repair_continues_without_a_restore_point_after_saying_so`; `Dism_repair_says_it_may_use_the_internet`.

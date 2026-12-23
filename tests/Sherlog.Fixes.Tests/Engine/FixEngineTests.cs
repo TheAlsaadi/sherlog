@@ -339,6 +339,19 @@ public sealed class FixEngineTests : IDisposable
         Assert.Equal(FixOutcome.Done, Undo(id));
     }
 
+    // Windows can accept a write that something else immediately reverses. "No error" is not proof.
+    [Fact]
+    public void Undo_that_had_no_effect_is_not_called_done()
+    {
+        Apply();
+        var id = Assert.Single(store.List()).Id;
+        handler.After = OnStep("Undo", () => pc.Switch = StartupChange.Off.ToArray());
+
+        Assert.Equal(FixOutcome.FailedNeedsUndo, Undo(id));
+
+        Assert.Equal(RecordState.Verified, store.Read(id).State);
+    }
+
     [Fact]
     public void Undo_twice_is_refused()
     {
@@ -382,8 +395,9 @@ public sealed class FixEngineTests : IDisposable
         FixOutcome? undo = null;
         confirm = _ =>
         {
-            second ??= Apply();
-            undo ??= Undo(Guid.NewGuid());
+            confirm = _ => true; // without the lock the second fix would get this far
+            second = Apply();
+            undo = Undo(Guid.NewGuid());
             return true;
         };
 
