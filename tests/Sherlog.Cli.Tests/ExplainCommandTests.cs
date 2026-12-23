@@ -23,6 +23,23 @@ public class ExplainCommandTests
     }
 
     [Fact]
+    public void Explain_prints_the_steps_of_the_first_guide()
+    {
+        var cli = new CliHarness();
+        cli.AddNvidiaResets(1);
+
+        cli.Run("explain", "--latest", "--library", CliHarness.ValidRecipes);
+
+        var lines = cli.Out.ToString().Split(Environment.NewLine);
+        var first = Array.FindIndex(lines, l => l.StartsWith("  1. ", StringComparison.Ordinal));
+        var second = Array.FindIndex(lines, l => l.StartsWith("  2. ", StringComparison.Ordinal));
+        var steps = lines[(first + 1)..second];
+        Assert.Contains(steps, l => l.Contains("Roll Back Driver", StringComparison.Ordinal));
+        Assert.Contains(steps, l => l.Contains("Source: https://support.microsoft.com/", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines[(second + 1)..], l => l.Contains("Source:", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Explain_by_group_id_and_by_crash_id_give_the_same_group()
     {
         var cli = new CliHarness();

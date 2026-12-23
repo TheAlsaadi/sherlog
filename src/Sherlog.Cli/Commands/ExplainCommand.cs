@@ -50,7 +50,7 @@ internal static class ExplainCommand
             }
             else
             {
-                TextRenderer.Explain(env.Out, diagnosis);
+                TextRenderer.Explain(env.Out, diagnosis, Analysis.LoadGuides(env));
             }
 
             return 0;

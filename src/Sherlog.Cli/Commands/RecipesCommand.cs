@@ -1,4 +1,5 @@
 using System.CommandLine;
+using Sherlog.Fixes.Actions;
 
 namespace Sherlog.Cli.Commands;
 
@@ -17,7 +18,17 @@ internal static class RecipesCommand
                 env.Error.WriteLine($"{error.FilePath}: {error.Message}");
             }
 
-            if (loaded.Errors.Count > 0)
+            var guides = Analysis.LoadGuides(env);
+            var missing = loaded.Recipes
+                .SelectMany(r => r.Fixes.SelectMany(f => f.Actions).OfType<ShowGuidance>().Select(a => (r.FilePath, a.Guide)))
+                .Where(g => !guides.ContainsKey(g.Guide))
+                .ToList();
+            foreach (var (file, guide) in missing)
+            {
+                env.Error.WriteLine($"{file}: There's no guide named '{guide}' in library/guides.");
+            }
+
+            if (loaded.Errors.Count > 0 || missing.Count > 0)
             {
                 return 1;
             }

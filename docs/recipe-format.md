@@ -155,6 +155,24 @@ pattern:
 - The reasons are in [approved-actions.md](approved-actions.md), [ADR 0020](adr/0020-approved-actions-for-the-first-release.md)
   and [ADR 0021](adr/0021-changes-need-likely-or-confirmed.md).
 
+### Guides
+
+Every guide a recipe names is a file in `library/guides/`, named after the guide: `update-bios.md`.
+
+```markdown
+# Update the app or game
+
+1. Save your work and close the app.
+2. Install the update.
+
+Source: https://example.com/the-page-the-steps-come-from
+```
+
+- One `#` title, 1 to 8 numbered steps with each step on one line, and an `https://` source as the last line.
+- Write steps anyone can follow, and say what to expect, for example that the screen may flicker.
+- Never tell people to turn off or remove a security feature or an antivirus.
+- Tests fail if a recipe names a guide that doesn't exist, or if no recipe uses a guide.
+
 ### Examples
 
 Each entry under `examples` is the evidence of one crash this recipe must explain: a `source` plus the fields Windows would record (no wildcards). A test diagnoses every example against the **whole** library and fails if it lands on a different recipe or none. If your new recipe overlaps an existing one, that test tells you in your pull request. A pattern recipe's examples are diagnosed together, as one PC (see "Patterns across a PC").
