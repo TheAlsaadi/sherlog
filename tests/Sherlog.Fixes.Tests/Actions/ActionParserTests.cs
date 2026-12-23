@@ -97,6 +97,22 @@ public class ActionParserTests
         Assert.Throws<FormatException>(() => Parse("disable_startup_entry", ("program", program)));
     }
 
+    // These don't show on screen, so the name a person approves could look different from the real one.
+    [Theory]
+    [InlineData("Example\u202Egnp.exe")] // right-to-left override
+    [InlineData("Exam\u200Bple.exe")] // zero-width space
+    [InlineData("Example\u0085.exe")] // a control character above ASCII
+    public void Refuses_hidden_characters_in_a_program_name(string program)
+    {
+        Assert.Throws<FormatException>(() => Parse("disable_startup_entry", ("program", program)));
+    }
+
+    [Fact]
+    public void Accepts_program_names_in_other_scripts()
+    {
+        Assert.Equal(new DisableStartupEntry("تجربة.exe"), Parse("disable_startup_entry", ("program", "تجربة.exe")));
+    }
+
     [Fact]
     public void Refuses_a_very_long_program_name()
     {

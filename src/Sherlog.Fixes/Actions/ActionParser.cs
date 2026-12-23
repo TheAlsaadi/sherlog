@@ -74,6 +74,6 @@ public static partial class ActionParser
     [GeneratedRegex(@"\A[a-z0-9]+(-[a-z0-9]+)*\z", RegexOptions.CultureInvariant)]
     private static partial Regex GuideId();
 
-    [GeneratedRegex(@"\A[^\\/:*?""<>|\x00-\x1f]+\.exe\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\A[^\\/:*?""<>|\p{C}]+\.exe\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex ProgramFile();
 }
