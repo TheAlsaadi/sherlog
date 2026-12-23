@@ -321,7 +321,7 @@ threads. Fifteen met the rules, and an audit removed one, so fourteen cases were
 - **It is confident rarely:** 11 of 44 cases, and only 2 of the new 14. For the other 33 it said Unclear.
 - **Two kinds of answer carry the result:** mixed blue screens (6 of 7 right) and missing runtime files (4 of 4).
   App crashes, single-code blue screens and graphics resets still get no confident answer.
-- **The sample is small.** With 11 answers, one more wrong one would give 83% and two more 75%.
+- **The sample is small.** With 11 answers, one more wrong one would give 83% and two more 77%.
 - **The top-up made passing easier.** The first 30 cases were one answer short, as ADR 0015 says. The bar, the searches and
   the case count were fixed beforehand, and there is no second top-up.
 - Three new cases rest on thin evidence: pc-2032, pc-2036 and pc-2038 (a short or unstated time without a crash).

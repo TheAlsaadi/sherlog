@@ -510,6 +510,6 @@ threads that qualify become `pc-2031` to `pc-2045`. No search is added if the li
 | q439 | `"not responding" "Event ID 1002" "problem solved" OR "fixed the problem"` | App hangs |
 | q440 | `"Faulting module name: nvwgf2umx.dll" "turned out"` | App crash in the NVIDIA user-mode driver |
 
-**What it gave.** 746 links, of which 297 were new forum threads. About 35 couldn't be read, mostly because Intel's
+**What it gave.** 746 links, of which 297 were new forum threads. About 45 couldn't be read, most of them because Intel's
 forum now refuses automated reading. 27 went on to the strict check, 15 passed it, and the audit removed `pc-2039`,
 because Windows recorded nothing about the file the poster found missing. Its number isn't reused.
