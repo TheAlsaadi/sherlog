@@ -1,18 +1,17 @@
 # Gate 1: Prove it (draft)
 
-- **Status:** In progress. Seeded crashes and timing pass. The fresh public set `gate-1c` was scored on 2026-12-23:
-  **8 of 9 confident answers right (89%)**, above the 80% bar but one short of the 10 answers ADR 0012 asks for, so
-  the accuracy line **does not pass yet**.
-- **Waiting on:** an owner decision on how to close the one-answer gap (section 3d); and a second real PC's bundle, and
-  far fewer Unclear answers on real PCs, for the Unclear share.
+- **Status:** In progress. Seeded crashes, timing and, since 2026-12-23, the **accuracy line pass**: on `gate-1c`,
+  10 of 11 confident answers were right (91%), with no wrong Confirmed (section 3e).
+- **Waiting on:** the Unclear share, the one line left. It needs a second real PC's bundle and far fewer Unclear answers
+  on real PCs (100% now, at most 40% allowed).
 
 ## Gate checks
 
 | Gate 1 line (`plan.md` §7, as changed by ADR 0010) | Result | Status |
 |---|---|---|
 | 100% of seeded crashes read and matched | 4 of 4 | Passed |
-| ≥ 10 cases with a Confirmed or Likely answer, ≥ 80% of them correct, on ≥ 30 solved public cases (ADR 0012; counted per case since ADR 0014) | `gate-1c` (30 cases): **9 answers, 8 correct (89%)**. Earlier sets are development sets (ADR 0011, ADR 0013) | **Failing** by one answer (9 of the 10 needed) |
-| No more than 1 wrong Confirmed | 0 (public cases and field bundles) | Passing so far |
+| ≥ 10 cases with a Confirmed or Likely answer, ≥ 80% of them correct, on ≥ 30 solved public cases (ADR 0012; counted per case since ADR 0014) | `gate-1c` (44 cases): **11 answers, 10 correct (91%)**. Earlier sets are development sets (ADR 0011, ADR 0013) | Passed |
+| No more than 1 wrong Confirmed | 0 (public cases and field bundles) | Passed on public cases; field bundles still open |
 | No more than 40% of crashes Unclear, on ≥ 2 real PCs | 100% (24 of 24) on 1 PC; counted over every crash (ADR 0009) | Pending |
 | `sherlog explain` under 5 s on a typical PC | Median 2.40 s (dev PC), 3.12 s (owner's laptop) | Passed |
 | Results and misses written here | This file | In progress |
@@ -296,6 +295,37 @@ list is the output of `sherlog eval tests/public-cases/gate-1c`.
 
 - **One small gap in the case format:** a Kernel-Power 41 crash with no stop code written down matches no recipe, although
   a real record carries code 0 and would match `power-unexpected-shutdown` (Unclear). It doesn't change the score.
+
+## 3e. `gate-1c` after its one top-up: 44 cases, 10 of 11 confident answers correct
+
+ADR 0015 fixed the size, 40 new searches and the stopping rule before any new search was run. The searches gave 297 new
+threads. Fifteen met the rules, and an audit removed one, so fourteen cases were added (`pc-2031` to `pc-2045`, without
+`pc-2039`). The labels were committed (`b0a5c46`) before scoring, and the set was scored once.
+
+| | First 30 | New 14 | All 44 | Gate needs |
+|---|---|---|---|---|
+| Cases with a Confirmed or Likely answer | 9 | 2 | **11** | 10 |
+| Of those, correct | 8 | 2 | **10 (91%)** | 80% |
+| Wrong Confirmed | 0 | 0 | 0 | at most 1 |
+
+- **The new right answers:** pc-2041 (four different stop codes, fixed with other memory) and pc-2043 (a missing Visual
+  C++ file).
+- **It holds with the debatable label too.** With `pc-2016` labeled the auditor's way (3d), the result is 9 of 11 (82%).
+- **What the audit changed before scoring.** It removed pc-2039, whose poster learned about the missing file from a web
+  search and showed no Windows message; that would most likely have been another right answer. It took out one invented
+  driver reset, added three Kernel-Power 41 events, corrected one evidence line and broadened two labels.
+
+**What this result does and doesn't show**
+
+- **When Sherlog is confident, it's usually right:** 10 of 11 PCs it had never seen.
+- **It is confident rarely:** 11 of 44 cases, and only 2 of the new 14. For the other 33 it said Unclear.
+- **Two kinds of answer carry the result:** mixed blue screens (6 of 7 right) and missing runtime files (4 of 4).
+  App crashes, single-code blue screens and graphics resets still get no confident answer.
+- **The sample is small.** With 11 answers, one more wrong one would give 83% and two more 75%.
+- **The top-up made passing easier.** The first 30 cases were one answer short, as ADR 0015 says. The bar, the searches and
+  the case count were fixed beforehand, and there is no second top-up.
+- Three new cases rest on thin evidence: pc-2032, pc-2036 and pc-2038 (a short or unstated time without a crash).
+  Sherlog said Unclear on all three, so they don't affect the line.
 
 ## 4. Field bundles: 1 received, 0 counting
 

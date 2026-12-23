@@ -307,7 +307,7 @@ sherlog/
 ### Gate 1
 *Changed by ADR 0010 (2026-11-27): accuracy is measured on solved public cases; the Unclear share stays on real PCs. Changed by ADR 0012: the accuracy line needs at least 10 confident answers. Changed by ADR 0014: public cases are counted once each (one PC), not per problem.*
 - [x] **100%** of seeded crashes are read and matched correctly
-- [ ] At least **10** cases with a Confirmed or Likely answer, and at least **80%** of them correct (every confident answer in the case right; ADR 0014), on a frozen set of at least **30 solved public cases** labeled `confirmed-by-fix` or `owner-reported` (`gate-1c`, 2026-12-23: 8 of 9 correct, 89%, one answer short of the 10)
+- [x] At least **10** cases with a Confirmed or Likely answer, and at least **80%** of them correct (every confident answer in the case right; ADR 0014), on a frozen set of at least **30 solved public cases** labeled `confirmed-by-fix` or `owner-reported` (`gate-1c`, 2026-12-23: 10 of 11 correct, 91%, on 44 cases)
 - [ ] **No more than 1** Confirmed diagnosis is wrong, across public cases and field bundles
 - [ ] No more than **40%** of crashes end up Unclear, counted over every crash Sherlog shows in field bundles from at least 2 real PCs, background live-kernel reports included (ADR 0009). Public cases don't count toward this share
 - [x] `sherlog explain` answers in under 5 seconds on a typical PC

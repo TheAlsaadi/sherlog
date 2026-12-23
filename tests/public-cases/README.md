@@ -13,7 +13,7 @@ dotnet run --project src/Sherlog.Cli -- eval tests/public-cases/gate-1
 |---|---|---|
 | `gate-1/` | **Development set** since 2026-11-27: scored at 56%, then recipes were changed from its misses (ADR 0011) | For checking recipe changes only. Gate 1's accuracy line needs a fresh set |
 | `gate-1b/` | **Development set** since 2026-11-27: frozen and scored once (2 of 2 confident answers correct, short of the 10 needed), then the mixed blue-screen rule (ADR 0013) was designed from its pattern. 29 independent cases: pc-1004 is the same thread as `gate-1`'s pc-0001 | For checking recipe changes only. Not edited except to fix a copying mistake; any fix is listed in the gate file |
-| `gate-1c/` | Frozen when merged; 30 cases, collected 2026-12-23 | Gate 1's accuracy line. No thread was used in `gate-1` or `gate-1b`. Don't tune recipes to its misses; if you do, it becomes a development set |
+| `gate-1c/` | Frozen when merged; 44 cases, collected 2026-12-23 (30, then 14 more under ADR 0015) | Gate 1's accuracy line. No thread was used in `gate-1` or `gate-1b`. Don't tune recipes to its misses; if you do, it becomes a development set |
 
 ## Labeling convention (from `gate-1c` on)
 
@@ -509,3 +509,7 @@ threads that qualify become `pc-2031` to `pc-2045`. No search is added if the li
 | q438 | `site:steamcommunity.com "Faulting module name" "fixed it"` | Game crashes, Steam |
 | q439 | `"not responding" "Event ID 1002" "problem solved" OR "fixed the problem"` | App hangs |
 | q440 | `"Faulting module name: nvwgf2umx.dll" "turned out"` | App crash in the NVIDIA user-mode driver |
+
+**What it gave.** 746 links, of which 297 were new forum threads. About 35 couldn't be read, mostly because Intel's
+forum now refuses automated reading. 27 went on to the strict check, 15 passed it, and the audit removed `pc-2039`,
+because Windows recorded nothing about the file the poster found missing. Its number isn't reused.

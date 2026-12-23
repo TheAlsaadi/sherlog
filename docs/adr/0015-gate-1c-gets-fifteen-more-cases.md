@@ -36,3 +36,8 @@ So the size, the searches and the stopping rule are fixed here, before any new s
 - That makes the line easy to pass from here, so the gate file also reports the new fifteen on their own.
 - `pc-2016`'s label is debatable (`docs/gates/phase-1.md`, 3d). The gate file reports the result with that label both
   ways.
+
+## Outcome (2026-12-23)
+
+The list yielded fifteen threads and the audit removed one, so the set has 44 cases, not 45. The line passed with 10 of 11
+confident cases correct (`docs/gates/phase-1.md`, 3e).
