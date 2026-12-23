@@ -8,7 +8,7 @@ namespace Sherlog.Fixes.Tests.Undo;
 /// <summary>Threat T12: a planted undo folder is refused, never repaired. Everything here happens in a temp folder.</summary>
 public sealed class FolderGuardTests : IDisposable
 {
-    private const string Good = "O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)";
+    private const string Good = "O:BAD:P(A;OICI;0x1200a9;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)";
 
     private readonly TempFolder temp = new();
 
@@ -24,8 +24,8 @@ public sealed class FolderGuardTests : IDisposable
     }
 
     [Theory]
-    [InlineData("O:SYD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")]
-    [InlineData("O:BAD:(A;OICIID;FA;;;SY)(D;OICI;FA;;;BU)(A;OICI;GRGX;;;WD)")]
+    [InlineData("O:SYD:P(A;OICI;RC;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")]
+    [InlineData("O:BAD:(A;OICI;RC;;;OW)(A;OICIID;FA;;;SY)(D;OICI;FA;;;BU)(A;OICI;GRGX;;;WD)")]
     public void Other_safe_access_lists_are_accepted(string sddl) =>
         Assert.Null(ProtectedFolder.FindProblem(new RawSecurityDescriptor(sddl)));
 
@@ -50,6 +50,36 @@ public sealed class FolderGuardTests : IDisposable
     [InlineData("O:BA")] // no access list at all means everyone may do anything
     public void Refuses_write_access_for_anyone_else(string sddl) =>
         Assert.Contains("change", ProtectedFolder.FindProblem(new RawSecurityDescriptor(sddl)));
+
+    // Windows lets a file's owner change its access list unless a rule for "owner rights" says otherwise. Depending on a
+    // Windows policy, the owner of what the helper writes can be the person, and so any program they run.
+    [Theory]
+    [InlineData("O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)")]
+    [InlineData("O:BAD:P(A;;RC;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")] // doesn't reach the files inside
+    [InlineData("O:BAD:P(A;CI;RC;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")]
+    public void Refuses_a_folder_whose_files_their_owner_could_unlock(string sddl) =>
+        Assert.Contains("made", ProtectedFolder.FindProblem(new RawSecurityDescriptor(sddl)));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Trailing_separator_does_not_skip_the_outer_folder(bool personal)
+    {
+        IFolderGuard guard = personal ? new PersonalFolder() : new ProtectedFolder();
+        var elsewhere = Directory.CreateDirectory(Path.Combine(temp.Root, "elsewhere", "undo")).Parent!.FullName;
+        Junction(Path.Combine(temp.Root, "Sherlog"), elsewhere);
+
+        Assert.Contains("link", Assert.Throws<UnsafeFolderException>(() => guard.EnsureSafe(temp.Undo + "\\")).Message);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Sherlog\\undo")]
+    [InlineData("\\Sherlog\\undo")]
+    [InlineData("C:\\")]
+    public void Path_that_is_not_complete_is_refused(string path) =>
+        // Only the path is checked here. A guard given one of these could create folders outside the temp folder.
+        Assert.Throws<UnsafeFolderException>(() => FolderHandle.OuterThenInner(path));
 
     [Fact]
     public void Refuses_an_ordinary_folder_and_leaves_it_alone()

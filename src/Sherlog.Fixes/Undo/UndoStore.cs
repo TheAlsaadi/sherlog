@@ -4,6 +4,8 @@ namespace Sherlog.Fixes.Undo;
 public sealed class UndoStore(string folder, IFolderGuard guard)
 {
     private const int MaxBytes = 64 * 1024;
+    private const int Attempts = 20;
+    private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(50);
 
     /// <summary>How many files the last <see cref="List"/> had to skip.</summary>
     public int UnreadableCount { get; private set; }
@@ -27,11 +29,14 @@ public sealed class UndoStore(string folder, IFolderGuard guard)
             stream.Flush(flushToDisk: true);
         }
 
-        File.Move(temporary, file, overwrite: true);
+        WhenFree(() => File.Move(temporary, file, overwrite: true));
 
         // The rename has to reach the disk too, or a power cut could still lose the record.
-        using var renamed = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.Read);
-        renamed.Flush(flushToDisk: true);
+        WhenFree(() =>
+        {
+            using var renamed = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+            renamed.Flush(flushToDisk: true);
+        });
     }
 
     /// <exception cref="InvalidRecordException">There is no such record, or it can't be trusted.</exception>
@@ -66,6 +71,23 @@ public sealed class UndoStore(string folder, IFolderGuard guard)
         }
 
         return records.OrderByDescending(r => r.Time).ThenBy(r => r.Id).ToList();
+    }
+
+    // Antivirus programs, and Sherlog's own history, open files for a moment, and Windows then refuses to replace them.
+    private static void WhenFree(Action body)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                body();
+                return;
+            }
+            catch (Exception ex) when (attempt < Attempts && (ex is IOException or UnauthorizedAccessException))
+            {
+                Thread.Sleep(Pause);
+            }
+        }
     }
 
     // Reading never creates the folder. The app looks at the PC-wide store with normal rights, and a folder it made would

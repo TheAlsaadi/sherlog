@@ -184,6 +184,25 @@ public sealed class UndoStoreTests : IDisposable
         Assert.Equal(RecordState.Started, Assert.Single(store.List()).State);
     }
 
+    // Antivirus programs open new files for a moment. That must not make a good fix look like a failed one.
+    [Fact]
+    public async Task Save_waits_for_a_file_that_is_briefly_in_use()
+    {
+        var record = Record();
+        store.Save(record);
+        var scanner = File.Open(FileOf(record.Id), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        var release = Task.Run(async () =>
+        {
+            await Task.Delay(200);
+            await scanner.DisposeAsync();
+        });
+
+        store.Save(record with { State = RecordState.Applied });
+        await release;
+
+        Assert.Equal(RecordState.Applied, store.Read(record.Id).State);
+    }
+
     [Fact]
     public void Leftover_temporary_file_is_ignored()
     {

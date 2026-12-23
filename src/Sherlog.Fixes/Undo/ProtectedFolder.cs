@@ -16,11 +16,15 @@ public sealed class ProtectedFolder : IFolderGuard
     private static readonly SecurityIdentifier Administrators = new(WellKnownSidType.BuiltinAdministratorsSid, null);
     private static readonly SecurityIdentifier Users = new(WellKnownSidType.BuiltinUsersSid, null);
 
+    // Windows lets the owner of a file change its access list, unless a rule for this name says otherwise. The owner of a
+    // file the helper writes is usually the Administrators group, but a Windows policy can make it the person.
+    private static readonly SecurityIdentifier OwnerRights = new("S-1-3-4");
+
     /// <summary>Checks <paramref name="folder"/> and the <c>Sherlog</c> folder it is in, creating either if missing.</summary>
     public void EnsureSafe(string folder)
     {
         // The outer folder first: once it is safe, nobody else can swap what's inside it.
-        foreach (var path in new[] { Path.GetDirectoryName(folder)!, folder })
+        foreach (var path in FolderHandle.OuterThenInner(folder))
         {
             if (!Path.Exists(path))
             {
@@ -38,6 +42,7 @@ public sealed class ProtectedFolder : IFolderGuard
         security.SetOwner(Administrators);
         foreach (var (who, rights) in new[]
         {
+            (OwnerRights, FileSystemRights.ReadAndExecute),
             (LocalSystem, FileSystemRights.FullControl),
             (Administrators, FileSystemRights.FullControl),
             (Users, FileSystemRights.ReadAndExecute),
@@ -74,8 +79,13 @@ public sealed class ProtectedFolder : IFolderGuard
             }
         }
 
-        return null;
+        return list.Cast<GenericAce>().Any(LimitsOwnersOfFiles)
+            ? null
+            : "whoever made a file in it could change that file later";
     }
+
+    private static bool LimitsOwnersOfFiles(GenericAce entry) =>
+        entry is QualifiedAce ace && ace.SecurityIdentifier == OwnerRights && ace.AceFlags.HasFlag(AceFlags.ObjectInherit);
 
     private static bool IsTrusted(SecurityIdentifier? who) => who is not null && (who == LocalSystem || who == Administrators);
 
@@ -96,7 +106,7 @@ public sealed class ProtectedFolder : IFolderGuard
     private static void Check(string path)
     {
         using var folder = FolderHandle.Open(path);
-        PersonalFolder.RequireRealFolder(path, folder);
+        folder.RequireRealFolder();
         try
         {
             if (FindProblem(folder.Security()) is { } problem)

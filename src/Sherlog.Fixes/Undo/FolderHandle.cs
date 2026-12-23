@@ -20,9 +20,19 @@ internal sealed partial class FolderHandle : IDisposable
     private const uint OwnerAndAccessList = 0x1 | 0x4;
     private const int ErrorInsufficientBuffer = 122;
 
+    private readonly string path;
     private readonly SafeFileHandle handle;
 
-    private FolderHandle(SafeFileHandle handle) => this.handle = handle;
+    private FolderHandle(string path, SafeFileHandle handle) => (this.path, this.handle) = (path, handle);
+
+    /// <summary>The <c>Sherlog</c> folder, then the <c>undo</c> folder in it: the order they have to be checked in.</summary>
+    public static IReadOnlyList<string> OuterThenInner(string folder)
+    {
+        var inner = Path.TrimEndingDirectorySeparator(folder);
+        return Path.IsPathFullyQualified(inner) && Path.GetDirectoryName(inner) is { } outer
+            ? [outer, inner]
+            : throw new UnsafeFolderException($"Sherlog needs the complete path of its undo folder, not '{folder}'.");
+    }
 
     public static FolderHandle Open(string folder)
     {
@@ -34,10 +44,23 @@ internal sealed partial class FolderHandle : IDisposable
             throw new UnsafeFolderException($"Sherlog can't check the folder {folder}: {error.Message}", error);
         }
 
-        return new FolderHandle(handle);
+        return new FolderHandle(folder, handle);
     }
 
-    public FileAttributes Attributes => File.GetAttributes(handle);
+    /// <exception cref="UnsafeFolderException">It's a link or a file.</exception>
+    public void RequireRealFolder()
+    {
+        var attributes = File.GetAttributes(handle);
+        if (attributes.HasFlag(FileAttributes.ReparsePoint))
+        {
+            throw new UnsafeFolderException($"Sherlog won't use the folder {path}, because it is a link to somewhere else.");
+        }
+
+        if (!attributes.HasFlag(FileAttributes.Directory))
+        {
+            throw new UnsafeFolderException($"Sherlog won't use {path}, because it is not a folder.");
+        }
+    }
 
     public RawSecurityDescriptor Security()
     {

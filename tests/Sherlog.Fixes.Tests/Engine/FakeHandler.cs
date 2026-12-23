@@ -28,6 +28,9 @@ internal sealed class FakeHandler(FakePc pc, List<string> log) : IActionHandler
 
     public string? NothingToDo { get; set; }
 
+    /// <summary>Plan a Windows file repair, which has no undo, instead of a startup change.</summary>
+    public bool Repair { get; set; }
+
     /// <summary>What Apply really writes. Null means it does its job.</summary>
     public byte[]? WritesInstead { get; set; }
 
@@ -43,6 +46,11 @@ internal sealed class FakeHandler(FakePc pc, List<string> log) : IActionHandler
 
     public Change Apply(Change planned) => Step("Apply", () =>
     {
+        if (planned is RepairChange repair)
+        {
+            return repair with { After = "Healthy" };
+        }
+
         pc.Switch = WritesInstead ?? StartupChange.Off.ToArray();
         return planned;
     });
@@ -57,7 +65,9 @@ internal sealed class FakeHandler(FakePc pc, List<string> log) : IActionHandler
 
     public void Undo(Change applied) => Step("Undo", () => pc.Switch = ((StartupChange)applied).OldValue);
 
-    private StartupChange Planned() => new(StartupList.MachineRun, "Example", pc.Switch, StartupChange.Off.ToArray());
+    private Change Planned() => Repair
+        ? new RepairChange(SystemCheck.Dism, "Damaged", null, RestorePointResult.None)
+        : new StartupChange(StartupList.MachineRun, "Example", pc.Switch, StartupChange.Off.ToArray());
 
     private static bool Same(byte[]? a, byte[]? b) => (a is null) == (b is null) && a.AsSpan().SequenceEqual(b);
 

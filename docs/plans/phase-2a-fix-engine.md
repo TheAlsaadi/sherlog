@@ -148,7 +148,7 @@ public interface IFolderGuard { void EnsureSafe(string folder); }   // throws Un
 public sealed class ProtectedFolder : IFolderGuard { }               // admin store
 public sealed class PersonalFolder : IFolderGuard { }                // the person's own store
 ```
-`ProtectedFolder` creates the folder with a protected access list: SYSTEM and Administrators full control, Users read. For an existing folder it requires an owner of SYSTEM or Administrators, no write access for anyone else, and no reparse point on `Sherlog` or `Sherlog\undo`. It never repairs. JSON uses source generation and `UnmappedMemberHandling.Disallow`.
+`ProtectedFolder` creates the folder with a protected access list: SYSTEM and Administrators full control, Users read, and a file's owner read only ("owner rights"). For an existing folder it requires an owner of SYSTEM or Administrators, no write access for anyone else, the "owner rights" rule, and no reparse point on `Sherlog` or `Sherlog\undo`. It never repairs. JSON uses source generation and `UnmappedMemberHandling.Disallow`.
 
 - [x] **Step 1:** Store tests in a temp folder with a fake guard: `Record_round_trips_unicode_and_quoted_names` (names `لعبة "تجربة"` and `Ünïcode & Co`); `Unknown_field_is_rejected`; `Unknown_format_is_rejected`; `File_name_must_match_record_id`; `Record_over_64_KB_is_rejected`; `Save_leaves_old_record_when_interrupted_before_rename`; `One_bad_file_does_not_hide_the_others`; `Record_holds_no_command_line`.
 - [x] **Step 2:** Guard tests that need no admin rights: `Refuses_folder_owned_by_a_normal_user`; `Refuses_a_junction`; `Expected_access_list_matches` (compares the built security descriptor's SDDL).
@@ -182,9 +182,10 @@ public sealed class FixEngine(IReadOnlyList<IActionHandler> handlers, UndoStore 
 ```
 Order: lock, Describe, confirm, Describe again (stop if the plan differs), save `Started`, Apply, save `Applied`, Verify, save `Verified`. If Apply or Verify fails, undo when possible and save the result. `FixLock` opens `lock` in the store folder with `FileShare.None`.
 
-**Changed while building (two additions):**
+**Changed while building (three additions):**
 - `Undo` asks through `confirm` too, using `DescribeUndo`. The first version had no question, so `undo <record-id>` would have skipped the helper's window (T1).
 - `IsAsBefore` tells "the fix was cut off before it changed anything" apart from "someone changed it later" (T13, T14). Without it, such a record could never be closed. It also proves an undo worked, instead of trusting that no error means success.
+- `Problem` holds the reason for a refusal or failure in plain words, for the helper and the app to show.
 
 `Undone` also covers a fix that went wrong and was put back. `Failed` means the earlier state is not back.
 
@@ -261,7 +262,7 @@ The engine calls `Describe` twice, before and after the question. The handler ha
 
 Manifest: `requireAdministrator`, `uiAccess="false"`, common controls 6. `Hardening.Apply()` is the first line of `Main`: `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)`, current folder to System32, `TEMP` and `TMP` to `%SystemRoot%\Temp`. `ConfirmWindow` uses `TaskDialogIndirect` with Cancel as the default button. The catalog path is the MSBuild property `FixCatalogPath`, defaulting to the committed file, so the Sandbox can use a test list. CI fails if a published artifact other than `sherlog-fixer-test` sets it.
 
-- [ ] **Step 1:** Tests: `Only_two_request_forms_parse` (a theory: no arguments, extra arguments, 200 characters, `..`, `/`, spaces, uppercase, a GUID with braces); `Unknown_fix_is_refused_before_any_window`; `Cancel_is_the_default_button`; `No_option_skips_the_window`; `Project_has_no_package_references`; `No_per_user_registry_or_folder_is_referenced` (scans the compiled code for `HKEY_CURRENT_USER`, `Registry.CurrentUser`, `LocalApplicationData`).
+- [ ] **Step 1:** Tests: `Only_two_request_forms_parse` (a theory: no arguments, extra arguments, 200 characters, `..`, `/`, spaces, uppercase, a GUID with braces); `Unknown_fix_is_refused_before_any_window`; `Undo_of_a_record_with_an_unknown_fix_is_refused` (the engine can't check this, because it doesn't know the catalog); `Cancel_is_the_default_button`; `No_option_skips_the_window`; `Project_has_no_package_references`; `No_per_user_registry_or_folder_is_referenced` (scans the compiled code for `HKEY_CURRENT_USER`, `Registry.CurrentUser`, `LocalApplicationData`).
 - [ ] **Step 2:** Run → FAIL. Implement. Run → PASS; the CI AOT publish gives 0 warnings.
 - [ ] **Step 3:** Commit `feat(fixer): one-shot admin helper`.
 

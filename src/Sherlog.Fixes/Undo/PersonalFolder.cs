@@ -8,7 +8,7 @@ public sealed class PersonalFolder : IFolderGuard
 {
     public void EnsureSafe(string folder)
     {
-        foreach (var path in new[] { Path.GetDirectoryName(folder)!, folder })
+        foreach (var path in FolderHandle.OuterThenInner(folder))
         {
             try
             {
@@ -23,21 +23,7 @@ public sealed class PersonalFolder : IFolderGuard
             }
 
             using var opened = FolderHandle.Open(path);
-            RequireRealFolder(path, opened);
-        }
-    }
-
-    internal static void RequireRealFolder(string path, FolderHandle folder)
-    {
-        var attributes = folder.Attributes;
-        if (attributes.HasFlag(FileAttributes.ReparsePoint))
-        {
-            throw new UnsafeFolderException($"Sherlog won't use the folder {path}, because it is a link to somewhere else.");
-        }
-
-        if (!attributes.HasFlag(FileAttributes.Directory))
-        {
-            throw new UnsafeFolderException($"Sherlog won't use {path}, because it is not a folder.");
+            opened.RequireRealFolder();
         }
     }
 }

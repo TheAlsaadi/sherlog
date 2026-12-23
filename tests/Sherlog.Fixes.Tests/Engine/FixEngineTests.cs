@@ -16,6 +16,7 @@ public sealed class FixEngineTests : IDisposable
     private readonly FakeGuard guard;
     private readonly FakeHandler handler;
     private readonly UndoStore store;
+    private readonly FixEngine engine;
     private Func<Description, bool> confirm = _ => true;
 
     public FixEngineTests()
@@ -23,6 +24,7 @@ public sealed class FixEngineTests : IDisposable
         guard = new FakeGuard();
         handler = new FakeHandler(pc, log);
         store = new UndoStore(temp.Undo, guard);
+        engine = Engine();
     }
 
     public void Dispose() => temp.Dispose();
@@ -206,14 +208,53 @@ public sealed class FixEngineTests : IDisposable
         Assert.Equal(RecordState.Started, Assert.Single(store.List()).State);
     }
 
+    // A repair can't be put back, so a record that can't be saved must not turn a good repair into a failed one.
+    [Theory]
+    [InlineData(true, FixOutcome.Done)]
+    [InlineData(false, FixOutcome.FailedNeedsUndo)]
+    public void Save_failure_after_a_repair_reports_what_the_check_found(bool repaired, FixOutcome expected)
+    {
+        handler.Repair = true;
+        handler.VerifyResult = repaired;
+        handler.After = OnStep("Apply", () => guard.Unsafe = true);
+
+        Assert.Equal(expected, Apply());
+
+        Assert.Contains("Verify", log);
+        Assert.Contains("Unsafe for this test", engine.Problem);
+    }
+
     [Fact]
-    public void Unsafe_folder_is_refused()
+    public void Unsafe_folder_is_refused_and_says_why()
     {
         guard.Unsafe = true;
 
         Assert.Equal(FixOutcome.Refused, Apply());
 
         Assert.Empty(log);
+        Assert.Contains("Unsafe for this test", engine.Problem);
+        Assert.Equal(FixOutcome.Refused, Undo(Guid.NewGuid()));
+        Assert.Contains("Unsafe for this test", engine.Problem);
+    }
+
+    [Fact]
+    public void Every_refusal_and_failure_says_why()
+    {
+        Assert.Equal(FixOutcome.Refused, engine.Apply("test-recipe", "test-fix", new RunSystemCheck(SystemCheck.Sfc)));
+        Assert.NotNull(engine.Problem);
+
+        Assert.Equal(FixOutcome.Done, Apply());
+        Assert.Null(engine.Problem); // the last problem is gone
+
+        var id = Assert.Single(store.List()).Id;
+        pc.Switch = null;
+        Assert.Equal(FixOutcome.Refused, Undo(id));
+        Assert.Contains("changed", engine.Problem);
+
+        pc.Switch = FakePc.On;
+        handler.Before = OnStep("Apply", () => throw new IOException("Access was blocked."));
+        Assert.Equal(FixOutcome.FailedAndUndone, Apply());
+        Assert.Contains("Access was blocked.", engine.Problem);
     }
 
     // "Losing power": from the chosen moment, every later call fails, so nothing can be tidied up or recorded.
@@ -383,7 +424,7 @@ public sealed class FixEngineTests : IDisposable
     [Fact]
     public void Action_without_a_handler_is_refused()
     {
-        Assert.Equal(FixOutcome.Refused, Engine().Apply("test-recipe", "test-fix", new RunSystemCheck(SystemCheck.Sfc)));
+        Assert.Equal(FixOutcome.Refused, engine.Apply("test-recipe", "test-fix", new RunSystemCheck(SystemCheck.Sfc)));
 
         Assert.Empty(log);
     }
@@ -396,8 +437,8 @@ public sealed class FixEngineTests : IDisposable
         confirm = _ =>
         {
             confirm = _ => true; // without the lock the second fix would get this far
-            second = Apply();
-            undo = Undo(Guid.NewGuid());
+            second = Engine().Apply("test-recipe", "test-fix", Action);
+            undo = Engine().Undo(Guid.NewGuid());
             return true;
         };
 
@@ -410,9 +451,9 @@ public sealed class FixEngineTests : IDisposable
 
     private FixEngine Engine() => new([handler], store, d => confirm(d), new FixLock(temp.Undo, guard), new Clock());
 
-    private FixOutcome Apply() => Engine().Apply("test-recipe", "test-fix", Action);
+    private FixOutcome Apply() => engine.Apply("test-recipe", "test-fix", Action);
 
-    private FixOutcome Undo(Guid id) => Engine().Undo(id);
+    private FixOutcome Undo(Guid id) => engine.Undo(id);
 
     private static Action<string> OnStep(string step, Action body) => name =>
     {
